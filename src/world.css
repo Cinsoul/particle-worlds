@@ -174,7 +174,6 @@ dialog .checkline input{width:17px;height:17px;min-height:17px;flex:none;accent-
 /* The entrance is a scene, not the dashboard. */
 .top{grid-template-columns:minmax(0,1fr) auto}
 .scene{padding:28px 0 34px}
-body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:center;padding:16px 0 54px}
 body[data-entry="intro"] .planet canvas{pointer-events:none;cursor:default}
 body[data-entry="intro"] .gesture-line{display:none}
 .intro-action{margin:18px 0 4px}
@@ -196,7 +195,7 @@ body[data-entry="intro"] .gesture-line{display:none}
 .story-dialog .section-head,.story-dialog .afterword{display:block;padding:16px 0}
 .story-dialog .entry{grid-template-columns:minmax(80px,1fr) 3fr;gap:14px}
 .quiet-footer{justify-content:center;border:none;min-height:45px;font-size:11px;color:#a19a8f}
-@media(max-width:470px){.top{min-height:59px}body[data-entry="intro"] .scene{min-height:calc(100svh - 59px);padding:14px 0 76px}.campus-pin span{font-size:8px}}
+@media(max-width:470px){.top{min-height:59px}.campus-pin span{font-size:8px}}
 
 /* Start with names and a tangible preview; the rest is optional. */
 dialog.create-world{width:min(760px,calc(100% - 24px));padding:0;background:#141413;border-color:#48453f}
@@ -209,7 +208,6 @@ dialog.create-world{width:min(760px,calc(100% - 24px));padding:0;background:#141
 .studio-preview{margin:0;min-width:0;border:1px solid #383731;border-radius:12px;overflow:hidden;background:#101011;--studio-colour:#fff;color:#f2efea}
 .studio-preview-scene{position:relative;min-height:126px;background:radial-gradient(ellipse at 50% 90%,#242323,#121213 72%)}
 .studio-preview-orbit{display:block;width:100%;height:126px;color:var(--studio-colour)}
-.studio-preview #avatar-preview{position:absolute;width:42px;height:48px;top:8px;left:50%;transform:translateX(-50%);background:none}
 .studio-preview[data-flow=attract] .studio-mesh{stroke-opacity:.52}
 .studio-preview[data-flow=drift] .studio-mesh{stroke-dasharray:3 4}
 .studio-preview[data-flow=drift] .studio-stardust{opacity:.9}
@@ -237,35 +235,49 @@ dialog.create-world{width:min(760px,calc(100% - 24px));padding:0;background:#141
 .create-world-footer>div{display:flex;gap:6px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .create-world-footer span{color:#b8b2a8;font-size:11px}
 @media(max-width:590px){.studio-layout{grid-template-columns:1fr;gap:12px;padding:0 14px 9px}.create-world-head,.create-world-intro,.create-world-footer{padding-inline:14px}
- .studio-preview{display:grid;grid-template-columns:minmax(95px,43%) minmax(0,1fr);align-items:center}.studio-preview-scene{min-height:94px}.studio-preview-orbit{height:94px}.studio-preview #avatar-preview{width:32px;height:37px;top:6px}.studio-preview figcaption{border-top:none;padding:8px}
+ .studio-preview{display:grid;grid-template-columns:minmax(95px,43%) minmax(0,1fr);align-items:center}.studio-preview-scene{min-height:94px}.studio-preview-orbit{height:94px}.studio-preview figcaption{border-top:none;padding:8px}
  .studio-fields .form-row{gap:6px}}
 
-/* O Worlds: one quiet invitation, then a lit particle horizon. */
+/* The title and the walking figure share the welcome stage, not its clipping region. */
 .world-brand img{display:block;flex:none}
 body[data-entry="intro"]{background:#080808}
 body[data-entry="intro"] #walker-position{display:none}
-body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:flex-end;padding:clamp(30px,6svh,85px) 0 0}
-body[data-entry="intro"] .orbital{width:min(100%,1000px)}
-body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
-.intro-action{margin:0 0 clamp(32px,6svh,68px);padding-inline:10px}
-.intro-action h1{font:800 clamp(51px,8.15vw,124px)/.91 system-ui,sans-serif;letter-spacing:-.075em;text-wrap:balance;margin:0 0 31px}
-.intro-action .primary{background:#f6f5f2;color:#141414;border-color:#f6f5f2;border-radius:999px;padding:12px 23px}
-.intro-action .primary:hover{background:white}
-@media(max-width:690px){
- body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:center;gap:0;padding:clamp(24px,7svh,64px) 0 0}
- body[data-entry="intro"] .orbital{width:min(calc(100vw - 8px),550px)}
- .intro-action{margin-bottom:clamp(60px,12svh,114px)}
- .intro-action h1{font-size:clamp(40px,11.2vw,72px);max-width:none;margin-bottom:23px}
+body[data-entry="intro"] .scene{
+ min-height:calc(100svh - 76px);justify-content:center;isolation:isolate;
+ gap:clamp(14px,2.2svh,24px);padding:14px 0 18px;
 }
-@media(max-height:650px) and (min-width:691px){
- body[data-entry="intro"] .orbital{max-width:760px}
- .intro-action{margin-bottom:32px}
+body[data-entry="intro"] .orbital{width:min(100%,980px,max(420px,calc(200svh - 820px)));flex:none}
+body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
+body[data-entry="intro"] .intro-action{margin:0;padding-inline:8px;flex:none;width:100%}
+.intro-action h1{
+ font:800 clamp(42px,min(8.5vw,12.8svh),112px)/.95 system-ui,sans-serif;
+ letter-spacing:-.045em;word-spacing:.10em;text-wrap:balance;margin:0 0 clamp(15px,2.8svh,26px);
+}
+.intro-action h1>span{display:block}
+.hero-period{color:#bbbcb7}
+.intro-action .primary{background:#f6f5f2;color:#141414;border-color:#f6f5f2}
+.intro-action .primary:hover{background:white}
+.intro-action .secondary{background:transparent;border-color:#646464;color:#f4f3f1}
+.intro-action .secondary:hover{background:#1b1b1b;border-color:#aaa}
+.welcome-actions :is(.primary,.secondary){min-height:44px;padding:10px 21px;border-radius:999px}
+@media(max-width:690px){
+ body[data-entry="intro"] .scene{
+  min-height:calc(100svh - 59px);
+  padding:clamp(24px,7svh,62px) 0 clamp(32px,15svh,112px);
+ }
+ body[data-entry="intro"] .orbital{width:min(calc(100vw - 26px),550px)}
+ .intro-action h1{font-size:clamp(32px,11.4vw,66px)}
+ .welcome-actions :is(.primary,.secondary){padding-inline:clamp(10px,4vw,18px)}
+}
+@media(max-height:570px) and (min-width:691px){
+ body[data-entry="intro"] .scene{padding-block:8px;gap:10px}
+ .intro-action h1{font-size:clamp(36px,12.8svh,70px);margin-bottom:13px}
+ body[data-entry="intro"] .orbital{width:min(100%,max(340px,calc(155svh - 420px)))}
 }
 
 /* Visual presets share the surface renderer with the full-size world. */
 .studio-preview-scene{background:#0b0b0b;min-height:0}
 .studio-preview-orbit{height:auto;aspect-ratio:320 / 156;object-fit:contain}
-.studio-preview #avatar-preview{top:0;transform:translate(-50%,-3px);width:37px;height:43px}
 .planet-choices{border:0;padding:0;margin:0 0 7px;min-width:0}
 .planet-choices legend{font-weight:650;margin-bottom:8px;padding:0}
 .planet-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -286,7 +298,6 @@ body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
 #style-tuning output{color:#bebbb2}
 @media(max-width:590px){
  .studio-preview-orbit{height:auto;min-height:82px}
- .studio-preview #avatar-preview{transform:translate(-50%,-6px);width:29px;height:34px}
 }
 
 /* Keep the anonymous walker separate from the public host profile. */
@@ -294,25 +305,8 @@ body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
 .name-check{margin:-5px 0 12px;color:#bcb6ae;font-size:11px}
 .name-check[data-conflict="true"]{color:#f1bd94}
 
-.intro-action h1>span{display:block}
-.hero-period{color:#bbbcb7}
-@media(max-height:760px) and (min-width:691px){
- body[data-entry="intro"] .orbital{max-width:780px}
- .intro-action h1{font-size:clamp(48px,7.5vw,98px)}
-}
 #host-artwork{image-rendering:pixelated}
-
-/* The header and its text never share the stage's clipped drawing region. */
-body[data-entry="intro"] .scene{isolation:isolate}
-body[data-entry="intro"] .intro-action{flex:none;margin-bottom:clamp(40px,6.4svh,72px)}
-body[data-entry="intro"] .orbital{flex:none}
 body[data-entry="active"] .world-heading{margin-bottom:clamp(18px,3.2svh,38px)}
-@media(max-width:690px){
- body[data-entry="intro"] .intro-action{margin-bottom:clamp(50px,9svh,92px)}
-}
-@media(max-height:690px) and (min-width:691px){
- body[data-entry="intro"] .intro-action{margin-bottom:32px}
-}
 
 /* Enlarge the stage rather than zooming the canvas. The terrain keeps its
    headroom and projected buildings, walker, hit areas and guide stay aligned. */
@@ -349,6 +343,7 @@ body[data-entry="active"][data-world-view="own"] .orbital{width:min(1040px,100%,
 .identity-cover canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .identity-avatar{position:absolute;left:17px;bottom:-16px;width:70px;height:70px;display:grid;place-items:center}
 .identity-avatar :is(svg,img){width:54px;height:58px;object-fit:contain;image-rendering:pixelated}
+.identity-cover .identity-avatar .resident-portrait{position:static;width:58px;height:60px;object-fit:contain;image-rendering:auto}
 .identity-avatar .particle-portrait{width:68px;height:68px;image-rendering:auto;filter:drop-shadow(0 2px 5px #0008)}
 .identity-card h2{font:bold clamp(25px,5vw,34px)/1.12 system-ui,sans-serif;letter-spacing:-.05em;margin:0 0 5px}
 .identity-meta,.identity-bio{margin:0 0 14px;overflow-wrap:anywhere}
@@ -551,9 +546,8 @@ body[data-entry="active"][data-world-view="own"] .orbital{width:min(1040px,100%,
 #building-kit-options span{font-size:.75rem;color:#c2bcb1;margin-top:.18rem}
 #building-form label[hidden]{display:none}
 
-/* On the welcome screen, browsing and starting a private world are peer paths. */
+/* Welcome actions stay in the same keyboard and visual order. */
 .welcome-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.welcome-actions #start-create{padding:12px 20px;border-radius:999px}
 .welcome-note{margin:10px 0 0;font-size:12px;color:#bcb7ad}
 .first-building{width:min(580px,100%);margin:14px auto 0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #35312e;border-radius:9px;background:#141413;text-align:left}
 .first-building strong{font-size:14px}
@@ -709,3 +703,75 @@ body[data-world-view="own"] .planet,body[data-world-view="own"] .planet canvas{t
 @media(max-width:600px){
  #validation-stand{inset:auto 0 0;width:100%;max-width:none;max-height:89dvh;margin:0;border-radius:18px 18px 0 0;padding:12px 16px calc(10px + env(safe-area-inset-bottom))}
 }
+
+/* The world stays in view while optional controls scroll independently. */
+dialog.create-world{width:min(930px,calc(100% - 24px));overflow:hidden;border-radius:18px;background:#111;border-color:#383838}
+#studio-form{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:min(700px,calc(100dvh - 30px));margin:0}
+.create-world-head{padding-top:14px}
+.create-world-intro h2{margin:3px 0 6px;line-height:1.05}
+.create-world-intro p{font-size:.875rem}
+.studio-layout{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:20px;min-height:0;padding-bottom:0;align-items:stretch}
+.studio-preview{align-self:start;display:grid;border-radius:14px;border-color:#343434;background:#0c0c0c}
+.studio-preview-scene{background:radial-gradient(ellipse at 50% 42%,#181818 0,#0b0b0b 70%);min-height:0}
+.studio-preview-orbit{width:100%;height:auto;min-height:0;aspect-ratio:480 / 234}
+.studio-preview figcaption{padding:13px 14px;border-color:#292929;grid-template-columns:minmax(0,1fr);line-height:1.2}
+.studio-fields{overflow:auto;min-height:0;overscroll-behavior:contain;padding:2px 4px 12px 1px;scrollbar-gutter:stable}
+.studio-fields input[type=text],#world-input{font-size:16px}
+.planet-options{gap:7px}
+.planet-option{border-color:#424242;background:#121212;padding:5px 8px 8px}
+.planet-option[aria-pressed=true]{background:#232323;border-color:#f0eeea}
+.planet-option canvas{max-height:70px;object-fit:contain}
+.planet-option strong::before{content:'';display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:2px;border-radius:50%;background:var(--preset-tone,#fff)}
+#style-selection{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.studio-more>summary,.studio-options>summary{min-height:44px;align-content:center;cursor:pointer}
+.studio-more{border-top:1px solid #383838;margin-top:9px}
+.studio-more>summary{font-size:.875rem;padding:8px 0}
+.studio-more textarea{max-width:100%}
+.create-world-footer{position:static;background:#111;border-color:#383838;padding-block:9px}
+.create-world-footer .primary,.create-world-head .text-action{min-height:44px}
+@media(max-width:590px){
+ #studio-form{height:min(760px,calc(100dvh - 24px))}
+ .create-world-intro{padding-bottom:9px}
+ .create-world-intro h2{font-size:30px}
+ .studio-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+ .studio-preview{grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:center}
+ .studio-preview figcaption{border:none;padding:8px}
+ .planet-option canvas{max-height:54px}
+ .create-world-footer span{max-width:46%}
+}
+@media(max-height:520px) and (max-width:590px){
+ .studio-preview-orbit{max-height:54px}
+}
+
+/* Start with one place and a name; the full builder stays available below. */
+#building-dialog.first-landmark{width:min(640px,calc(100% - 28px))}
+#building-dialog .building-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#building-dialog .building-footer button{min-height:44px}
+#building-dialog .building-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+#building-dialog .building-extra label:first-child{grid-column:1/-1}
+#building-dialog .building-basics{min-width:0}
+#building-dialog .building-basics input{font-size:16px}
+#building-dialog #building-kit-options canvas{display:none}
+.first-landmark #building-kit-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+#building-dialog.first-landmark #building-kit-options canvas{display:block;width:100%;height:auto;aspect-ratio:240/140;background:#0e0e0e;border-radius:4px;margin-bottom:4px}
+.first-landmark #building-kit-options button[aria-pressed=true]{background:#222;border-color:#f2efea}
+.first-landmark:not(:has(#building-more[open])) #building-kit-options button[data-kit=tower]:not([aria-pressed=true]){display:none}
+.first-landmark .building-studio{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center}
+.first-landmark #building-first-location{font-size:.76rem}
+@media(max-width:420px){
+ #building-dialog.first-landmark{padding-inline:13px}
+ .first-landmark #building-kit-options{gap:5px}
+ .first-landmark #building-kit-options button{padding:4px 5px}
+ .first-landmark #building-kit-options span{font-size:.65rem}
+ .first-landmark #building-first-location{margin-top:5px}
+}
+
+.exhibit-story{border-block:1px solid #333;padding:10px 0;margin:12px 0}
+.exhibit-story .folio,.exhibit-story p{margin:0}
+.exhibit-story #exhibit-story-copy{margin-top:5px;white-space:pre-wrap;color:#ebebe8}
+#exhibit-content-form{border-top:1px solid #393939;margin-top:12px;padding-top:8px}
+#exhibit-content-form[hidden],#exhibit-story[hidden]{display:none}
+#exhibit-content-form :is(input,textarea){font-size:16px}
+#exhibit-work-extra>summary{min-height:44px;align-content:center;cursor:pointer}
+#exhibit-dialog .profile-actions button{min-height:44px}
+#exhibit-save-status:empty,#exhibit-edit-error:empty{display:none}

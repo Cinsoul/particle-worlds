@@ -75,6 +75,19 @@ export function exhibitSpec(value){
  }catch{return null;}
 }
 
+// Owner card edits display content, never geometry, archive state or publication.
+export function landmarkCopy(story,work){
+ const details=typeof story==='string'?story.trim().slice(0,220):'';
+ const fields=Object.fromEntries(['title','url','description','previewImage'].flatMap(key=>{
+  const value=typeof work?.[key]==='string'?work[key].trim():'';
+  return value?[[key,value]]:[];
+ }));
+ if(!Object.keys(fields).length)return {details,exhibit:null};
+ const exhibit=exhibitSpec({description:'',title:'',url:'',...fields});
+ if(!exhibit)throw Error('Add a work title and an HTTPS link. Any preview image must be a public PNG, JPEG or WebP on GitHub.');
+ return {details,exhibit};
+}
+
 export function youtubeVideoId(value){
  try{
    const url=new URL(value);

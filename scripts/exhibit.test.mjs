@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exhibitSpec,exhibitSource,FEATURED_EXHIBIT} from '../src/exhibit.js';
+import {exhibitSpec,exhibitSource,FEATURED_EXHIBIT,landmarkCopy} from '../src/exhibit.js';
 import WorldData from '../src/world-data.js';
 import {publicCharacter} from '../src/world-zones.js';
 import {checkCharacter,communityWorld,parsePlanetPack} from '../src/registry.mjs';
@@ -83,4 +83,12 @@ test('labels public X posts without treating other profiles or domains as posts'
  assert.equal(exhibitSource('https://x.com/Orbfolk/status/1234').action,'View post on X');
  assert.equal(exhibitSource('https://x.com/Orbfolk').kind,'Website');
  assert.equal(exhibitSource('https://x.com.example.org/Orbfolk/status/1234').kind,'Website');
+});
+
+test('landmark card edits can keep a private story separately from a verified public work link',()=>{
+ const note='Met my cofounder in this room.';
+ assert.deepEqual(landmarkCopy(' '+note+' ',{}),{details:note,exhibit:null});
+ assert.equal(landmarkCopy(note,{title:'Demo',url:'https://example.org/demo'}).exhibit.url,'https://example.org/demo');
+ assert.throws(()=>landmarkCopy(note,{url:'javascript:void(0)',title:'Demo'}),/HTTPS/);
+ assert.throws(()=>landmarkCopy(note,{url:'https://example.org/'}),/work title/);
 });

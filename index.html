@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>O Worlds · Every person is a world</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Orbfolk · Every person is a world</title>
 <link rel="icon" href="./assets/o-worlds.svg" type="image/svg+xml">
 <meta http-equiv="Content-Security-Policy" content="connect-src https://api.github.com; object-src 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Make a particle world, create an explorer, and share a visit with a friend.">
 <link rel="stylesheet" href="./assets/world.css">
@@ -12,8 +12,8 @@
   <div class="intro-action">
     <h1 aria-label="Every person is a world."><span>Every person</span> <span>is a world<span class="hero-period">.</span></span></h1>
     <div class="welcome-actions">
-      <button class="primary" type="button" id="start-explore" disabled>Explore Particle</button>
-      <button class="secondary" type="button" id="start-create" disabled>Create my world</button>
+      <button class="primary" type="button" id="start-create" disabled>Create my world</button>
+      <button class="secondary" type="button" id="start-explore" disabled>Explore Particle</button>
     </div>
     <p class="welcome-note">No account needed to start.</p>
   </div>
@@ -96,8 +96,8 @@
   </div>
   <p class="world-status" role="status" id="world-status"></p>
   <section class="first-building" id="first-building" hidden aria-label="Add your first building">
-   <div><strong>Make a place for one thing</strong><p>A school, a project, or a room to show your work. Start with an empty plot.</p></div>
-   <button class="secondary" type="button" id="first-building-open">Place your first building</button>
+   <div><strong>Give your world its first landmark</strong><p>A place you studied, a team you built, or something you made.</p></div>
+   <button class="secondary" type="button" id="first-building-open">Add a landmark</button>
   </section>
   <section class="route-studio" id="creative-walk-preview" hidden aria-label="Unsaved route proposal">
     <p id="creative-walk-status" role="status">Preview only. Nothing has been saved.</p>
@@ -311,33 +311,33 @@
 </main>
 <footer id="quiet-footer" class="foot quiet-footer" hidden><span>Orbfolk</span></footer><dialog id="studio" class="create-world" aria-labelledby="studio-title"><form id="studio-form">
  <div class="dialog-head create-world-head"><p class="folio">WORLD STUDIO</p><button type="button" data-close="studio" class="text-action">Close</button></div>
- <div class="create-world-intro"><h2 id="studio-title">Create a world</h2><p class="soft">Choose a surface, make it yours, and preview it before saving.</p></div>
+ <div class="create-world-intro"><h2 id="studio-title">Create a world</h2><p class="soft">Name your world and pick a look. You can change both later.</p></div>
  <div class="studio-layout">
   <figure class="studio-preview" id="studio-preview" data-flow="orbit" aria-label="World and explorer preview">
    <div class="studio-preview-scene">
-    <canvas class="studio-preview-orbit" id="style-canvas" width="320" height="156" aria-hidden="true"></canvas>
-    <svg id="avatar-preview" width="80" height="92" viewBox="0 0 65 73" aria-hidden="true"><g transform="translate(32 62)"><path d="M-7-21 L-9-3 M7-21 L9-3" stroke="#c6b6a1" stroke-width="5" stroke-linecap="round"/><rect id="preview-suit" x="-13" y="-34" width="26" height="17" rx="7" fill="#f1cf9d"/><circle id="preview-skin" cx="0" cy="-46" r="11" fill="#fff0ca"/><g id="preview-traits" /></g></svg>
+    <canvas class="studio-preview-orbit" id="style-canvas" width="480" height="234" aria-hidden="true"></canvas>
    </div>
    <figcaption><p class="folio">LIVE PREVIEW</p><strong id="preview-world-name">Unnamed world</strong><span id="preview-explorer-name">Explorer</span></figcaption>
   </figure>
   <div class="studio-fields">
    <label>World name<input id="world-input" aria-describedby="world-name-check" required maxlength="46" placeholder="e.g. The quiet orbit"></label>
-   <p id="world-name-check" class="soft name-check" role="status">Only checked against the public directory. Private drafts are not searchable.</p>
-   <label id="studio-initial-name">Explorer name <span class="studio-optional">Optional</span><input id="avatar-name" maxlength="44" placeholder="Explorer"></label>
-   <fieldset class="planet-choices"><legend>Choose a starting point</legend><div class="planet-options" id="planet-options"></div>
+   <p id="world-name-check" class="soft name-check" role="status">Checked against published worlds only.</p>
+   <fieldset class="planet-choices"><legend>Pick a look</legend><div class="planet-options" id="planet-options"></div>
     <p class="soft" id="style-selection">Quiet white · fine particles</p>
    </fieldset>
-   <details class="studio-options" id="studio-ai-style"><summary>Design with AI</summary>
+   <details class="studio-more" id="studio-more"><summary>More design options</summary>
+   <details class="studio-options" id="studio-ai-style"><summary>Design with your own AI</summary>
     <div class="studio-option-body">
-     <p class="soft">Copy an appearance-only brief to your AI, then paste its JSON here. This site does not call the AI or send profile data.</p>
-     <button type="button" class="secondary" id="style-brief">Show AI brief</button>
+     <p class="soft">Take a style brief to your AI, then bring the design back. No account or profile data is sent by Orbfolk.</p>
+     <button type="button" class="secondary" id="style-brief">Copy design brief</button>
      <label id="style-brief-label" hidden>Copy this brief<textarea id="style-brief-value" readonly rows="3"></textarea></label>
-     <label>Paste style JSON<textarea id="style-json" maxlength="4096" rows="3" spellcheck="false"></textarea></label>
-     <div class="style-toolbar"><button type="button" class="secondary" id="style-import">Preview JSON</button><button type="button" class="text-action" id="style-example">Try an aurora example</button></div>
+     <label>Import style (JSON)<textarea id="style-json" maxlength="4096" rows="3" spellcheck="false"></textarea></label>
+     <div class="style-toolbar"><button type="button" class="secondary" id="style-import">Preview imported style</button><button type="button" class="text-action" id="style-example">Try an aurora example</button></div>
     </div>
    </details>
-   <details class="studio-options" id="style-tuning"><summary>Fine-tune the surface</summary>
+   <details class="studio-options" id="style-tuning"><summary>Surface &amp; motion</summary>
      <div class="studio-option-body">
+      <label>Particle motion<select id="rule-input"><option value="orbit">Orbit</option><option value="attract">Gather around the explorer</option><option value="drift">Drift outwards</option></select></label>
       <label>Primary particle color<input id="style-color" type="color"></label>
       <label>Brighter or darker <output id="style-brightness-read"></output><input id="style-brightness" aria-label="Brighter or darker" type="range" min=".55" max="1.25" step=".01"></label>
       <label>Grain size <output id="style-size-read"></output><input id="style-size" aria-label="Grain size" type="range" min=".5" max="1.7" step=".01"></label>
@@ -347,18 +347,21 @@
    </details>
    <p class="soft style-note" id="style-feedback" aria-live="polite"></p>
    <div class="style-toolbar"><button type="button" class="text-action" id="style-undo" hidden>Undo preview changes</button><button type="button" class="text-action" id="style-restore" hidden>Restore previous saved style</button></div>
-   <details class="studio-options" name="studio-options" id="studio-appearance"><summary>Customize appearance</summary>
+   <details class="studio-options" name="studio-options" id="studio-appearance"><summary>Explorer appearance</summary>
     <button class="text-action" type="button" data-open-avatar-library aria-haspopup="dialog">Compare 3D starter silhouettes</button>
-    <div class="studio-option-body"><div class="form-row"><label>Particle motion<select id="rule-input"><option value="orbit">Orbit</option><option value="attract">Gather around the explorer</option><option value="drift">Drift outwards</option></select></label><label>Outfit<select id="outfit-input"><option value="sand">Sand &amp; violet</option><option value="moss">Moss green</option><option value="lilac">Lilac</option></select></label></div>
+    <div class="studio-option-body">
+   <label id="studio-initial-name">Explorer name <span class="studio-optional">Optional</span><input id="avatar-name" maxlength="44" placeholder="Explorer"></label>
+    <label>Outfit<select id="outfit-input"><option value="sand">Sand &amp; violet</option><option value="moss">Moss green</option><option value="lilac">Lilac</option></select></label>
     <div class="traits"><label>Hair<select id="hair-input"><option value="none">None</option><option value="crop">Crop</option><option value="wave">Wavy</option><option value="bun">Bun</option></select></label>
    <label>Glasses<select id="glasses-input"><option value="none">None</option><option value="round">Round</option><option value="square">Square</option></select></label>
    <label>Skin tone<select id="skin-input"><option value="porcelain">Light</option><option value="warm">Warm</option><option value="brown">Brown</option><option value="deep">Deep</option></select></label></div>
-    <details class="social-fields"><summary>Use a reference photo</summary><div class="studio-photo"><label>Reference photo<input id="avatar-reference" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="soft">Only shown on this device while editing. Never saved or included in an export.</p><img id="reference-preview" alt="Your local reference photo" hidden></div></details>
+    <details class="social-fields"><summary>Use a reference photo</summary><div class="studio-photo"><label>Reference photo<input id="avatar-reference" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="soft">For visual reference only. The photo does not generate an avatar and is never saved or exported.</p><img id="reference-preview" alt="Your local reference photo" hidden></div></details>
     </div>
+   </details>
    </details>
   </div>
  </div>
- <div class="create-world-footer"><p id="studio-error" class="error" role="alert"></p><div><span>Saved only on this device</span><button type="submit" id="studio-save" class="primary">Create my world</button></div></div>
+ <div class="create-world-footer"><p id="studio-error" class="error" role="alert"></p><div><span>Only on this device · not published</span><button type="submit" id="studio-save" class="primary">Create my world</button></div></div>
  </form></dialog>
  <dialog id="landmark-room" class="campus-dialog" aria-labelledby="campus-title">
  <div class="dialog-head"><p class="folio" id="campus-meta">2022 · London</p><button type="button" id="campus-close" class="text-action">Back to planet</button></div>
@@ -506,7 +509,7 @@
   <a href="https://github.com/Cinsoul" aria-label="GitHub" title="GitHub · @Cinsoul"><img src="./assets/github-mark.svg" alt="" width="24" height="24" draggable="false"></a>
  </template>
  <dialog id="profile" class="identity-card profile-sheet profile-public" aria-labelledby="profile-name">
- <div class="dialog-head"><p class="folio">PUBLIC PROFILE</p><button data-close="profile" type="button" class="text-action">Close</button></div>
+ <div class="dialog-head"><p class="folio" id="profile-scope">PUBLIC PROFILE</p><button data-close="profile" type="button" class="text-action">Close</button></div>
  <div class="identity-cover" aria-hidden="true"><canvas width="640" height="288"></canvas><div class="identity-avatar"></div></div>
  <h2 id="profile-name" tabindex="-1"></h2><p id="profile-handle" class="identity-meta"></p><p id="profile-bio" class="identity-bio"></p>
  <p id="profile-credit" class="creator-credit" hidden><img src="./assets/o-worlds.svg" alt="" width="20" height="20">Creator of Orbfolk</p>
@@ -631,16 +634,17 @@
  </form></dialog>
  <dialog id="building-dialog" aria-labelledby="building-title"><form id="building-form">
  <div class="dialog-head"><p class="folio">LOCAL BUILDING STUDIO</p><button data-close="building-dialog" type="button" class="text-action">Close</button></div>
- <h2 id="building-title">Design a building</h2><p class="soft">Start with a template, make it yours and choose where it sits. Nothing is added until you place it.</p>
- <fieldset class="building-kits"><legend>1. Choose a starting design</legend><div id="building-kit-options"></div></fieldset>
+ <h2 id="building-title">Design a building</h2><p class="soft" id="building-intro">Pick a design, give it a name, and place it on your world.</p>
+ <fieldset class="building-kits"><legend>Pick a place</legend><div id="building-kit-options"></div></fieldset>
  <div class="building-studio"><canvas id="building-preview" width="240" height="140" role="img" aria-label="Building design preview"></canvas>
- <div><p class="folio">2. MAKE IT YOURS</p><label>Building name<input id="building-name" maxlength="64" required></label>
+ <div class="building-basics"><label>Landmark name<input id="building-name" maxlength="64" required></label><p id="building-first-location" class="soft" hidden></p></div></div>
+ <details id="building-more" class="identity-options"><summary>More building options</summary><div class="building-extra">
  <label>Building story <span class="studio-optional">Local only</span><textarea id="building-gallery-note" maxlength="220" rows="2" placeholder="What happened here, or what belongs on display?"></textarea></label>
  <label hidden>Template<select id="building-style"><option value="studio">Workshop</option><option value="campus">Campus</option><option value="tower">Tower</option><option value="gallery">Showcase gallery</option></select></label>
  <label>Floors<select id="building-floors"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
  <label>Material colour<select id="building-colour"><option value="natural">Original</option><option value="sand">Sandstone</option><option value="moss">Moss</option><option value="ice">Glacier</option></select></label>
- <label>Facing<select id="building-heading"><option value="-2">Far left</option><option value="-1">Left</option><option value="0" selected>Front</option><option value="1">Right</option><option value="2">Far right</option></select></label></div></div>
- <fieldset class="plot-picker"><legend>3. Choose a plot around your planet</legend>
+ <label>Facing<select id="building-heading"><option value="-2">Far left</option><option value="-1">Left</option><option value="0" selected>Front</option><option value="1">Right</option><option value="2">Far right</option></select></label></div>
+ <fieldset class="plot-picker"><legend>Choose a plot around your planet</legend>
  <div class="plot-layout">
   <canvas id="building-map" width="320" height="320" aria-hidden="true"></canvas>
   <div><p class="soft" id="building-map-help">Tap a dot or drag across the map to preview that plot. Occupied plots don’t move your selection.</p>
@@ -663,8 +667,9 @@
   <label>Screenshot link <span class="studio-optional">Optional</span><input id="building-exhibit-image" maxlength="240" inputmode="url" placeholder="https://github.com/…/blob/…/screenshot.png"></label>
   <p class="soft">Use a public GitHub PNG, JPEG or WebP. Without a custom image, a YouTube video shows its own thumbnail; websites remain link cards.</p>
  </details>
+ </details>
  <p id="building-error" class="error" role="alert"></p>
- <button type="submit" class="primary" id="building-save">Place building</button>
+ <div class="building-footer"><small class="soft">Only on this device · not published</small><button type="submit" class="primary" id="building-save">Place building</button></div>
  </form></dialog>
  <dialog id="collaboration-desk" aria-labelledby="collab-title">
   <div class="dialog-head"><p class="folio">OFFLINE HANDOFF</p><button class="text-action" type="button" id="collab-close">Close</button></div>
@@ -700,14 +705,31 @@
  </dialog>
  <dialog id="exhibit-dialog" aria-labelledby="exhibit-building-title">
   <div class="dialog-head"><p class="folio" id="exhibit-context"></p><button type="button" data-close="exhibit-dialog" class="text-action">Close</button></div>
-  <h2 id="exhibit-building-title"></h2>
+  <h2 id="exhibit-building-title" tabindex="-1"></h2>
+  <section id="exhibit-story" class="exhibit-story" hidden aria-label="Private landmark story">
+   <p class="folio">PRIVATE STORY</p><p id="exhibit-story-copy"></p>
+  </section>
   <div class="exhibit-card" id="exhibit-content"></div>
   <button id="exhibit-propose" type="button" class="text-action work-proposal" data-open-visitor-notes="work" aria-haspopup="dialog" hidden>Propose a collaboration</button>
   <p class="soft" id="exhibit-empty" hidden>No work is on display yet.</p>
   <div class="profile-actions" id="exhibit-owner-actions">
-   <button class="secondary" type="button" id="exhibit-edit">Edit featured work</button>
+   <button class="secondary" type="button" id="exhibit-edit" aria-controls="exhibit-content-form" aria-expanded="false">Add a story or work</button>
+   <button class="text-action" type="button" id="exhibit-edit-building">Edit building design</button>
    <button class="text-action" type="button" id="exhibit-visitor">Preview as visitor</button>
   </div>
+  <form id="exhibit-content-form" hidden>
+   <label>Private story<textarea id="exhibit-story-input" maxlength="220" rows="3" placeholder="What happened here?"></textarea></label>
+   <p class="soft">Only you see the story on this device. Visitor preview shows the featured work, not your story.</p>
+   <label>Featured work title<input id="exhibit-work-title" maxlength="64" placeholder="e.g. Our launch demo"></label>
+   <label>Public work link<input id="exhibit-work-url" maxlength="240" inputmode="url" placeholder="https://"></label>
+   <details id="exhibit-work-extra"><summary>Work description and preview</summary>
+    <label>Short description<input id="exhibit-work-description" maxlength="140"></label>
+    <label>Public GitHub image link<input id="exhibit-work-previewImage" maxlength="240" inputmode="url"></label>
+   </details>
+   <p id="exhibit-edit-error" class="error" role="alert"></p>
+   <div class="profile-actions"><button class="primary" type="submit">Save on this device</button><button type="button" class="text-action" id="exhibit-edit-cancel">Cancel</button></div>
+  </form>
+  <p id="exhibit-save-status" class="soft" role="status"></p>
   <button class="text-action" type="button" id="exhibit-return" hidden>Back to owner view</button>
  </dialog>
  <dialog id="object-editor" aria-labelledby="object-title"><form id="object-form">
