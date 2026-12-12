@@ -909,10 +909,13 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
  const plotMap=by('building-map');
  let plotGesture=null,plotHover=null;
  const selectedPlot=()=>buildingForm.querySelector('[name="plot"]:checked');
+ const exampleNames={campus:'e.g. My exchange campus',studio:'e.g. Weekend Workshop',gallery:'e.g. My first launch',tower:'e.g. The team’s office'};
  const kitButtons=Object.entries(BUILD_KITS).map(([key,kit])=>{
    const b=document.createElement('button'),title=document.createElement('strong'),caption=document.createElement('span');
    b.type='button';b.dataset.kit=key;b.setAttribute('aria-pressed','false');
-   title.textContent=kit.label;caption.textContent=kit.use;b.append(title,caption);
+   title.textContent=kit.label;caption.textContent=kit.use;
+   const thumb=document.createElement('canvas');thumb.width=240;thumb.height=140;thumb.setAttribute('aria-hidden','true');
+   paintBuildingSample(thumb,{...kit,plot:0},1.95);b.append(thumb,title,caption);
    b.onclick=()=>applyBuildingDesign(kit);
    by('building-kit-options').append(b);return b;
  });
@@ -975,6 +978,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      result?'Drag near a plot to preview it.':
      selected?'Plot '+(Number(selected.value)+1)+' selected. Save to place your building.':'No plot selected.';
    if(by('building-placement').textContent!==text)by('building-placement').textContent=text;
+   by('building-first-location').textContent=selected?'Spot ready on your planet. You can change it below.':'No free spot is available.';
  }
  plotMap.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||plotGesture!==null)return;
@@ -1009,46 +1013,57 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    if(plot===null)return null;
    return buildingSpec({plot,style:by('building-style').value,colour:by('building-colour').value,floors:Number(by('building-floors').value),heading:Number(by('building-heading').value)});
  }
- function previewBuilding(){
-   for(const b of kitButtons)b.setAttribute('aria-pressed',String(b.dataset.kit===by('building-style').value));
-   const cv=by('building-preview'),c=cv.getContext('2d'),size=cv.width;
+ function paintBuildingSample(cv,b,zoom=1.62){
+   const c=cv.getContext('2d'),size=cv.width;
    if(!c)return;
    c.clearRect(0,0,cv.width,cv.height);
-   const b=buildingInput(0);
    if(!b)return;
    const ridge=x=>89+(x-size/2)**2*.0035;
+   c.save();c.translate(size/2,89);c.scale(zoom,zoom);c.translate(-size/2,-89);
    c.beginPath();c.moveTo(16,cv.height);
    for(let i=16;i<=size-16;i+=2)c.lineTo(i,ridge(i));
    c.lineTo(size-16,cv.height);c.closePath();c.fillStyle='#29292b';c.fill();c.lineWidth=.85;c.strokeStyle='#827d74';c.stroke();
    const foundation=terrainFoundation({ground:{x:size/2}},size,ridge,1.5-Math.abs(b.heading)*.16);
    drawCampusOnTerrain(c,foundation,'custom',{building:b,mirror:b.heading<0});
+   c.restore();
  }
- function editBuilding(part=null){
+ function previewBuilding(){
+   const style=by('building-style').value;
+   for(const b of kitButtons)b.setAttribute('aria-pressed',String(b.dataset.kit===style));
+   by('building-name').placeholder=exampleNames[style]??'';
+   paintBuildingSample(by('building-preview'),buildingInput(0));
+ }
+ function editBuilding(part=null,{first=false}={}){
    if(mode!=='own'||!owned)return;
    editingBuilding=part;buildingForm.reset();by('building-blueprint').open=false;
    by('building-blueprint-status').textContent='';
-   by('building-title').textContent=part?'Edit your building':'Design a building';
-   by('building-save').textContent=part?'Save changes':'Place building';
+   buildDialog.classList.toggle('first-landmark',first);
+   by('building-more').open=!first;
+   by('building-first-location').hidden=!first;
+   by('building-intro').textContent=first?'Pick a place and give it a name. An open spot is already selected.':'Start with a template, make it yours and choose where it sits.';
+   by('building-title').textContent=part?'Edit your building':first?'Your first landmark':'Design a building';
+   by('building-save').textContent=part?'Save changes':first?'Place landmark':'Place building';
    by('building-name').value=part?.text??'';by('building-gallery-note').value=part?.details??'';
    for(const key of ['title','description','url'])by('building-exhibit-'+key).value=part?.exhibit?.[key]??'';
    by('building-exhibit-image').value=part?.exhibit?.previewImage??'';
    by('building-exhibit-fields').open=Boolean(part?.exhibit);
-   const b=part?.building;
-   for(const [key,value] of Object.entries(b??{}))if(key!=='plot')by('building-'+key).value=String(value);
+   const b=part?.building??(first?BUILD_KITS.studio:null);
+   for(const key of ['style','colour','floors','heading'])if(b)by('building-'+key).value=String(b[key]);
    const list=by('building-plots');list.replaceChildren();
    let chosen=false;
    for(const i of PLOTS.keys()){
      const label=document.createElement('label'),radio=document.createElement('input');
      const other=occupant(owned.marks,i,part?.id);radio.type='radio';radio.name='plot';radio.value=String(i);
      radio.disabled=Boolean(other);
-     if(!other&&(b?b.plot===i:!chosen)){radio.checked=true;chosen=true;}
+     if(!other&&(Number.isInteger(b?.plot)?b.plot===i:!chosen)){radio.checked=true;chosen=true;}
      label.append(radio,document.createTextNode('Plot '+(i+1)+(other?' · Occupied':'')));list.append(label);
    }
    by('building-error').textContent=chosen?'':'All plots are occupied. Archive a building to free a plot.';
    buildingForm.querySelector('button[type="submit"]').disabled=!chosen;
    open(buildDialog);previewBuilding();drawPlotMap();announcePlot(null);
  }
- by('first-building-open').onclick=by('build-open').onclick=()=>editBuilding();
+ by('first-building-open').onclick=()=>editBuilding(null,{first:true});
+ by('build-open').onclick=()=>editBuilding();
  buildingForm.onchange=()=>{previewBuilding();drawPlotMap();announcePlot(null);};
  buildingForm.onsubmit=e=>{
    e.preventDefault();if(mode!=='own'||!owned)return;
@@ -1061,7 +1076,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      if(image)values.previewImage=image;
      const exhibit=Object.values(values).some(Boolean)?exhibitSpec(values):null;
      if(Object.values(values).some(Boolean)&&!exhibit){
-       by('building-exhibit-fields').open=true;
+       by('building-more').open=true;by('building-exhibit-fields').open=true;
        by('building-exhibit-title').focus();
        throw Error('Add a work title and HTTPS link. Screenshot links must point to a public PNG, JPEG or WebP file on GitHub.');
      }
@@ -1069,7 +1084,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      persist({...owned,marks:editingBuilding?owned.marks.map(m=>m.id===mark.id?mark:m):[...owned.marks,mark]});
      close(buildDialog);render('own',owned);focusBuilding(b);
      if(exhibit)showExhibit(mark);
-     notice(disk?'Building placed on plot '+(b.plot+1)+'. Saved on this device.':'Building placed for this session. Storage is unavailable.');
+     notice(disk?'“'+text+'” is on your planet. Saved on this device.':'Building placed for this session. Storage is unavailable.');
    }catch(err){by('building-error').textContent=err.message;}
  };
  const open=d=>{if(!d.open){if(mode==='own'||mode==='seed')interruptIdle();d.showModal();}},close=d=>{if(d.open)d.close();};

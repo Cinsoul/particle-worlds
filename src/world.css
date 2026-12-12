@@ -742,3 +742,26 @@ dialog.create-world{width:min(930px,calc(100% - 24px));overflow:hidden;border-ra
 @media(max-height:520px) and (max-width:590px){
  .studio-preview-orbit{max-height:54px}
 }
+
+/* Start with one place and a name; the full builder stays available below. */
+#building-dialog.first-landmark{width:min(640px,calc(100% - 28px))}
+#building-dialog .building-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#building-dialog .building-footer button{min-height:44px}
+#building-dialog .building-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+#building-dialog .building-extra label:first-child{grid-column:1/-1}
+#building-dialog .building-basics{min-width:0}
+#building-dialog .building-basics input{font-size:16px}
+#building-dialog #building-kit-options canvas{display:none}
+.first-landmark #building-kit-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+#building-dialog.first-landmark #building-kit-options canvas{display:block;width:100%;height:auto;aspect-ratio:240/140;background:#0e0e0e;border-radius:4px;margin-bottom:4px}
+.first-landmark #building-kit-options button[aria-pressed=true]{background:#222;border-color:#f2efea}
+.first-landmark:not(:has(#building-more[open])) #building-kit-options button[data-kit=tower]:not([aria-pressed=true]){display:none}
+.first-landmark .building-studio{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center}
+.first-landmark #building-first-location{font-size:.76rem}
+@media(max-width:420px){
+ #building-dialog.first-landmark{padding-inline:13px}
+ .first-landmark #building-kit-options{gap:5px}
+ .first-landmark #building-kit-options button{padding:4px 5px}
+ .first-landmark #building-kit-options span{font-size:.65rem}
+ .first-landmark #building-first-location{margin-top:5px}
+}

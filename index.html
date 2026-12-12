@@ -96,8 +96,8 @@
   </div>
   <p class="world-status" role="status" id="world-status"></p>
   <section class="first-building" id="first-building" hidden aria-label="Add your first building">
-   <div><strong>Make a place for one thing</strong><p>A school, a project, or a room to show your work. Start with an empty plot.</p></div>
-   <button class="secondary" type="button" id="first-building-open">Place your first building</button>
+   <div><strong>Give your world its first landmark</strong><p>A place you studied, a team you built, or something you made.</p></div>
+   <button class="secondary" type="button" id="first-building-open">Add a landmark</button>
   </section>
   <section class="route-studio" id="creative-walk-preview" hidden aria-label="Unsaved route proposal">
     <p id="creative-walk-status" role="status">Preview only. Nothing has been saved.</p>
@@ -634,16 +634,17 @@
  </form></dialog>
  <dialog id="building-dialog" aria-labelledby="building-title"><form id="building-form">
  <div class="dialog-head"><p class="folio">LOCAL BUILDING STUDIO</p><button data-close="building-dialog" type="button" class="text-action">Close</button></div>
- <h2 id="building-title">Design a building</h2><p class="soft">Start with a template, make it yours and choose where it sits. Nothing is added until you place it.</p>
- <fieldset class="building-kits"><legend>1. Choose a starting design</legend><div id="building-kit-options"></div></fieldset>
+ <h2 id="building-title">Design a building</h2><p class="soft" id="building-intro">Pick a design, give it a name, and place it on your world.</p>
+ <fieldset class="building-kits"><legend>Pick a place</legend><div id="building-kit-options"></div></fieldset>
  <div class="building-studio"><canvas id="building-preview" width="240" height="140" role="img" aria-label="Building design preview"></canvas>
- <div><p class="folio">2. MAKE IT YOURS</p><label>Building name<input id="building-name" maxlength="64" required></label>
+ <div class="building-basics"><label>Landmark name<input id="building-name" maxlength="64" required></label><p id="building-first-location" class="soft" hidden></p></div></div>
+ <details id="building-more" class="identity-options"><summary>More building options</summary><div class="building-extra">
  <label>Building story <span class="studio-optional">Local only</span><textarea id="building-gallery-note" maxlength="220" rows="2" placeholder="What happened here, or what belongs on display?"></textarea></label>
  <label hidden>Template<select id="building-style"><option value="studio">Workshop</option><option value="campus">Campus</option><option value="tower">Tower</option><option value="gallery">Showcase gallery</option></select></label>
  <label>Floors<select id="building-floors"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
  <label>Material colour<select id="building-colour"><option value="natural">Original</option><option value="sand">Sandstone</option><option value="moss">Moss</option><option value="ice">Glacier</option></select></label>
- <label>Facing<select id="building-heading"><option value="-2">Far left</option><option value="-1">Left</option><option value="0" selected>Front</option><option value="1">Right</option><option value="2">Far right</option></select></label></div></div>
- <fieldset class="plot-picker"><legend>3. Choose a plot around your planet</legend>
+ <label>Facing<select id="building-heading"><option value="-2">Far left</option><option value="-1">Left</option><option value="0" selected>Front</option><option value="1">Right</option><option value="2">Far right</option></select></label></div>
+ <fieldset class="plot-picker"><legend>Choose a plot around your planet</legend>
  <div class="plot-layout">
   <canvas id="building-map" width="320" height="320" aria-hidden="true"></canvas>
   <div><p class="soft" id="building-map-help">Tap a dot or drag across the map to preview that plot. Occupied plots don’t move your selection.</p>
@@ -666,8 +667,9 @@
   <label>Screenshot link <span class="studio-optional">Optional</span><input id="building-exhibit-image" maxlength="240" inputmode="url" placeholder="https://github.com/…/blob/…/screenshot.png"></label>
   <p class="soft">Use a public GitHub PNG, JPEG or WebP. Without a custom image, a YouTube video shows its own thumbnail; websites remain link cards.</p>
  </details>
+ </details>
  <p id="building-error" class="error" role="alert"></p>
- <button type="submit" class="primary" id="building-save">Place building</button>
+ <div class="building-footer"><small class="soft">Only on this device · not published</small><button type="submit" class="primary" id="building-save">Place building</button></div>
  </form></dialog>
  <dialog id="collaboration-desk" aria-labelledby="collab-title">
   <div class="dialog-head"><p class="folio">OFFLINE HANDOFF</p><button class="text-action" type="button" id="collab-close">Close</button></div>
