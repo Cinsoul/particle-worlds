@@ -174,7 +174,6 @@ dialog .checkline input{width:17px;height:17px;min-height:17px;flex:none;accent-
 /* The entrance is a scene, not the dashboard. */
 .top{grid-template-columns:minmax(0,1fr) auto}
 .scene{padding:28px 0 34px}
-body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:center;padding:16px 0 54px}
 body[data-entry="intro"] .planet canvas{pointer-events:none;cursor:default}
 body[data-entry="intro"] .gesture-line{display:none}
 .intro-action{margin:18px 0 4px}
@@ -196,7 +195,7 @@ body[data-entry="intro"] .gesture-line{display:none}
 .story-dialog .section-head,.story-dialog .afterword{display:block;padding:16px 0}
 .story-dialog .entry{grid-template-columns:minmax(80px,1fr) 3fr;gap:14px}
 .quiet-footer{justify-content:center;border:none;min-height:45px;font-size:11px;color:#a19a8f}
-@media(max-width:470px){.top{min-height:59px}body[data-entry="intro"] .scene{min-height:calc(100svh - 59px);padding:14px 0 76px}.campus-pin span{font-size:8px}}
+@media(max-width:470px){.top{min-height:59px}.campus-pin span{font-size:8px}}
 
 /* Start with names and a tangible preview; the rest is optional. */
 dialog.create-world{width:min(760px,calc(100% - 24px));padding:0;background:#141413;border-color:#48453f}
@@ -239,26 +238,41 @@ dialog.create-world{width:min(760px,calc(100% - 24px));padding:0;background:#141
  .studio-preview{display:grid;grid-template-columns:minmax(95px,43%) minmax(0,1fr);align-items:center}.studio-preview-scene{min-height:94px}.studio-preview-orbit{height:94px}.studio-preview figcaption{border-top:none;padding:8px}
  .studio-fields .form-row{gap:6px}}
 
-/* O Worlds: one quiet invitation, then a lit particle horizon. */
+/* The title and the walking figure share the welcome stage, not its clipping region. */
 .world-brand img{display:block;flex:none}
 body[data-entry="intro"]{background:#080808}
 body[data-entry="intro"] #walker-position{display:none}
-body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:flex-end;padding:clamp(30px,6svh,85px) 0 0}
-body[data-entry="intro"] .orbital{width:min(100%,1000px)}
-body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
-.intro-action{margin:0 0 clamp(32px,6svh,68px);padding-inline:10px}
-.intro-action h1{font:800 clamp(51px,8.15vw,124px)/.91 system-ui,sans-serif;letter-spacing:-.075em;text-wrap:balance;margin:0 0 31px}
-.intro-action .primary{background:#f6f5f2;color:#141414;border-color:#f6f5f2;border-radius:999px;padding:12px 23px}
-.intro-action .primary:hover{background:white}
-@media(max-width:690px){
- body[data-entry="intro"] .scene{min-height:calc(100svh - 76px);justify-content:center;gap:0;padding:clamp(24px,7svh,64px) 0 0}
- body[data-entry="intro"] .orbital{width:min(calc(100vw - 8px),550px)}
- .intro-action{margin-bottom:clamp(60px,12svh,114px)}
- .intro-action h1{font-size:clamp(40px,11.2vw,72px);max-width:none;margin-bottom:23px}
+body[data-entry="intro"] .scene{
+ min-height:calc(100svh - 76px);justify-content:center;isolation:isolate;
+ gap:clamp(14px,2.2svh,24px);padding:14px 0 18px;
 }
-@media(max-height:650px) and (min-width:691px){
- body[data-entry="intro"] .orbital{max-width:760px}
- .intro-action{margin-bottom:32px}
+body[data-entry="intro"] .orbital{width:min(100%,980px,max(420px,calc(200svh - 820px)));flex:none}
+body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
+body[data-entry="intro"] .intro-action{margin:0;padding-inline:8px;flex:none;width:100%}
+.intro-action h1{
+ font:800 clamp(42px,min(8.5vw,12.8svh),112px)/.95 system-ui,sans-serif;
+ letter-spacing:-.045em;word-spacing:.10em;text-wrap:balance;margin:0 0 clamp(15px,2.8svh,26px);
+}
+.intro-action h1>span{display:block}
+.hero-period{color:#bbbcb7}
+.intro-action .primary{background:#f6f5f2;color:#141414;border-color:#f6f5f2}
+.intro-action .primary:hover{background:white}
+.intro-action .secondary{background:transparent;border-color:#646464;color:#f4f3f1}
+.intro-action .secondary:hover{background:#1b1b1b;border-color:#aaa}
+.welcome-actions :is(.primary,.secondary){min-height:44px;padding:10px 21px;border-radius:999px}
+@media(max-width:690px){
+ body[data-entry="intro"] .scene{
+  min-height:calc(100svh - 59px);
+  padding:clamp(24px,7svh,62px) 0 clamp(32px,15svh,112px);
+ }
+ body[data-entry="intro"] .orbital{width:min(calc(100vw - 26px),550px)}
+ .intro-action h1{font-size:clamp(32px,11.4vw,66px)}
+ .welcome-actions :is(.primary,.secondary){padding-inline:clamp(10px,4vw,18px)}
+}
+@media(max-height:570px) and (min-width:691px){
+ body[data-entry="intro"] .scene{padding-block:8px;gap:10px}
+ .intro-action h1{font-size:clamp(36px,12.8svh,70px);margin-bottom:13px}
+ body[data-entry="intro"] .orbital{width:min(100%,max(340px,calc(155svh - 420px)))}
 }
 
 /* Visual presets share the surface renderer with the full-size world. */
@@ -291,25 +305,8 @@ body[data-entry="intro"] .planet{margin:0;width:100%;max-width:none}
 .name-check{margin:-5px 0 12px;color:#bcb6ae;font-size:11px}
 .name-check[data-conflict="true"]{color:#f1bd94}
 
-.intro-action h1>span{display:block}
-.hero-period{color:#bbbcb7}
-@media(max-height:760px) and (min-width:691px){
- body[data-entry="intro"] .orbital{max-width:780px}
- .intro-action h1{font-size:clamp(48px,7.5vw,98px)}
-}
 #host-artwork{image-rendering:pixelated}
-
-/* The header and its text never share the stage's clipped drawing region. */
-body[data-entry="intro"] .scene{isolation:isolate}
-body[data-entry="intro"] .intro-action{flex:none;margin-bottom:clamp(40px,6.4svh,72px)}
-body[data-entry="intro"] .orbital{flex:none}
 body[data-entry="active"] .world-heading{margin-bottom:clamp(18px,3.2svh,38px)}
-@media(max-width:690px){
- body[data-entry="intro"] .intro-action{margin-bottom:clamp(50px,9svh,92px)}
-}
-@media(max-height:690px) and (min-width:691px){
- body[data-entry="intro"] .intro-action{margin-bottom:32px}
-}
 
 /* Enlarge the stage rather than zooming the canvas. The terrain keeps its
    headroom and projected buildings, walker, hit areas and guide stay aligned. */
@@ -548,9 +545,8 @@ body[data-entry="active"][data-world-view="own"] .orbital{width:min(1040px,100%,
 #building-kit-options span{font-size:.75rem;color:#c2bcb1;margin-top:.18rem}
 #building-form label[hidden]{display:none}
 
-/* On the welcome screen, browsing and starting a private world are peer paths. */
+/* Welcome actions stay in the same keyboard and visual order. */
 .welcome-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.welcome-actions #start-create{padding:12px 20px;border-radius:999px}
 .welcome-note{margin:10px 0 0;font-size:12px;color:#bcb7ad}
 .first-building{width:min(580px,100%);margin:14px auto 0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #35312e;border-radius:9px;background:#141413;text-align:left}
 .first-building strong{font-size:14px}
