@@ -1,4 +1,4 @@
-import {paintStudioExplorer} from './studio-explorer.js';
+import {paintStudioExplorer,paintPlanetExplorer} from './studio-explorer.js';
 import {mountCollaborationDesk} from './collaboration-desk.js';
 import {exhibitSpec,paintExhibit,ARTHERA_WEBSITE,FEATURED_EXHIBIT} from './exhibit.js';
 import {BUILD_KITS,buildingBlueprint,parseBuildingBlueprint} from './building-blueprint.js';
@@ -24,7 +24,6 @@ import {createParticleAvatar} from './particle-avatar.js';
 import {mountResidentNotes,publishedWork} from './resident-notes.js';
 import {pickSurface,ridgeForward,distanceOnWalk,sampleSurfaceWalk,projectSurfacePose,surfaceAtDistance,residentPose} from './surface-walk.js';
 import {buildingFootprints,founderFootprints,doorOnGround,idleJourney,insideFootprint,makeResidentJourney,residentLeg} from './surface-navigation.js';
-import {residentWalker} from './resident-walker.js';
 import {makeSurface,planetFrame,surfaceDot,paintStyle,clampOrbitTilt,dragOrbit} from './particle-surface.js';
 import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyle,sameStyle,styleBrief} from './planet-style.js';
 (() => {
@@ -36,7 +35,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
  const by=id=>document.getElementById(id), ctx=canvasCtx;
  const flowerWork=publishedWork(FIRST_WORLD,'aria-code');
  const surfaceTeam=mountSurfaceCrew(viewport,selectSurfaceWorker);
- const residentArt=by('resident-walker'),paintResident=residentWalker(residentArt);
+ const residentArt=by('resident-walker');
  let selectedSurfaceWorker=null,crewDelivery=null,crewRunVersion=0,crewCardKey='';
  const faces=[
   {tag:'2022 · London',title:'Bayes Business School',copy:'I started studying Business with Finance.',rgb:[255,255,255]},
@@ -269,8 +268,9 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
         stepA:gaitStep(stride?.front),stepB:gaitStep(stride?.back),swing:(stride?.arm??0)*.013,staticPose:!sample.moving,metric});
      }
    }
-   const ownPose=freeResident?drawOwnWalker(globe):null;
+   const ownPose=freeResident?drawOwnWalker(globe,ctx):null;
    residentArt.toggleAttribute('hidden',!ownPose?.visible);
+   if(!ownPose)delete residentArt.dataset.renderer;
    const occluded=Boolean(tracked&&tracked.depth<-.015)||Boolean(ownPose&&!ownPose.visible);
    host.toggleAttribute('hidden',role!=='host'||painted3D||occluded);
    host.dataset.renderer=role==='host'?(occluded?'behind-surface':painted3D?'voxel-3d':'svg-fallback'):'inactive';
@@ -348,7 +348,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    const point=spots.find(p=>!insideFootprint(p,obstacles)&&!doorOnGround(p,obstacles))??spots[0];
    return {point,forward:ridgeForward(globe,point,.84)};
  }
- function drawOwnWalker(globe){
+ function drawOwnWalker(globe,ctx){
    if(!ownGround)ownGround=spawnGround(globe,ownFootprints());
    const {plan,elapsed}=(ownWalk&&residentLeg(ownWalk.journey,ownWalk.elapsed))??{};
    if(plan)ownGround=sampleSurfaceWalk(plan,elapsed);
@@ -364,6 +364,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    const pose=residentPose(globe,ownGround,{feet,arm,bob});
    const center=pose.shoulders[0].map((v,i)=>(v+pose.shoulders[1][i])/2*.65+pose.head[i]*.35);
    residentArt.dataset.walk=walkingOwn()?'walking':'idle';
+   residentArt.dataset.renderer=visible?'voxel-3d':'behind-surface';
    residentArt.dataset.surfaceX=pose.ground[0].toFixed(3);
    residentArt.dataset.surfaceY=pose.ground[1].toFixed(3);
    residentArt.dataset.surfaceDepth=pose.ground[2].toFixed(4);
@@ -372,7 +373,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    else delete residentArt.dataset.direction;
    if(visible){
      const look=appearance(active.avatar.appearance);
-     paintResident(pose,look,skinColours[look.skin],walkerPalette[active.avatar.outfit]??walkerPalette.sand);
+     paintPlanetExplorer(ctx,globe,ownGround,{...look,outfit:active.avatar.outfit},{feet,arm,bob});
    }
    if(ownWalk&&!ownWalk.idle&&walkingOwn()){
      const [x,y,depth]=globe.project(...ownWalk.journey.goal);
@@ -1168,11 +1169,11 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
     const img=document.createElement('img');img.className='particle-portrait';img.src=asset('./founder/particle-portrait.webp');
     img.alt='';img.decoding='async';slot.append(img);
    }else{
-    const mini=by('avatar-preview').cloneNode(true),look=appearance(avatar?.appearance);
-    const [suit,skin,traits]=['preview-suit','preview-skin','preview-traits'].map(id=>mini.querySelector('#'+id));
-    skin.setAttribute('fill',skinColours[look.skin]);suit.setAttribute('fill',outfitColours[avatar?.outfit??'sand']);
-    paintTraits(traits,look);mini.removeAttribute('id');for(const node of mini.querySelectorAll('[id]'))node.removeAttribute('id');
-    slot.append(mini);
+    const portrait=document.createElement('canvas'),look=appearance(avatar?.appearance);
+    portrait.width=104;portrait.height=108;portrait.className='resident-portrait';portrait.setAttribute('aria-hidden','true');
+    const drawPortrait=portrait.getContext('2d');
+    if(drawPortrait)paintStudioExplorer(drawPortrait,52,94,{...look,outfit:avatar?.outfit},.32);
+    slot.append(portrait);
    }
  }
  function paintSocial(list,links){
@@ -1193,6 +1194,7 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
  let discoveryProfile=null;
  function showProfile(source=null){
   discoveryProfile=source;
+  by('profile-scope').textContent=mode==='own'?'LOCAL PROFILE · THIS DEVICE':'PUBLIC PROFILE';
   const a=active?.avatar??founderProfile;
   paintIdentity(profile,active,a,mode==='seed');
   by('profile-name').textContent=a.name;by('profile-bio').textContent=a.bio;by('profile-bio').hidden=!a.bio;

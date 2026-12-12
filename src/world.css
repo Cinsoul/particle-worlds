@@ -343,6 +343,7 @@ body[data-entry="active"][data-world-view="own"] .orbital{width:min(1040px,100%,
 .identity-cover canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .identity-avatar{position:absolute;left:17px;bottom:-16px;width:70px;height:70px;display:grid;place-items:center}
 .identity-avatar :is(svg,img){width:54px;height:58px;object-fit:contain;image-rendering:pixelated}
+.identity-cover .identity-avatar .resident-portrait{position:static;width:58px;height:60px;object-fit:contain;image-rendering:auto}
 .identity-avatar .particle-portrait{width:68px;height:68px;image-rendering:auto;filter:drop-shadow(0 2px 5px #0008)}
 .identity-card h2{font:bold clamp(25px,5vw,34px)/1.12 system-ui,sans-serif;letter-spacing:-.05em;margin:0 0 5px}
 .identity-meta,.identity-bio{margin:0 0 14px;overflow-wrap:anywhere}
