@@ -552,13 +552,21 @@
  <p id="profile-visitor-status" class="soft" role="status"></p>
  </dialog>
  <dialog id="submission-dialog" class="public-preview-dialog" aria-labelledby="submission-title"><form id="submission-form">
- <div class="dialog-head"><p class="folio">COMMUNITY DIRECTORY</p><button type="button" class="text-action" data-close="submission-dialog">Close</button></div>
- <h2 id="submission-title">Preview your public profile</h2>
- <p class="soft">Choose what visitors can see, then download a file for GitHub review. This page does not upload or publish anything.</p>
+ <div class="dialog-head"><p class="folio">COMMUNITY DIRECTORY · LOCAL PREVIEW</p><button type="button" class="text-action" data-close="submission-dialog">Close</button></div>
+ <h2 id="submission-title">Curate your world</h2>
+ <p class="soft">Decide what visitors will see before you prepare a public file.</p>
  <div class="public-preview-layout">
   <section id="public-preview" class="public-card-preview" aria-labelledby="public-preview-title">
-   <p class="folio" id="public-preview-title">VISITOR VIEW</p>
-   <div class="identity-cover" aria-hidden="true"><canvas width="640" height="288"></canvas><div class="identity-avatar"></div></div>
+   <p class="folio" id="public-preview-title">VISITOR PREVIEW</p>
+   <div class="identity-cover exhibit-orbit">
+    <canvas id="public-world-canvas" width="640" height="320" aria-hidden="true"></canvas>
+    <div id="public-orbit-controls" class="public-orbit-controls" role="group" aria-label="Rotate and select landmarks" tabindex="0" aria-describedby="public-orbit-hint">
+     <div id="public-landmark-pins"></div>
+    </div>
+    <div class="identity-avatar" aria-hidden="true"></div>
+   </div>
+   <p id="public-orbit-hint" class="soft">Drag sideways or use arrow keys. Select a landmark here or in the list.</p>
+   <p id="public-stage-status" class="soft" role="status"></p>
    <h3 id="public-preview-name"></h3>
    <p id="public-preview-handle" class="identity-meta"></p>
    <p id="public-preview-bio" class="identity-bio" hidden></p>
@@ -567,16 +575,19 @@
    <ul id="public-preview-links" class="public-preview-links" aria-label="Selected public links" hidden></ul>
   </section>
   <div class="public-sharing-controls">
+   <fieldset id="public-choices"><legend>On display</legend>
+    <div id="public-building-choices"></div>
+    <p id="public-landmark-empty" class="soft" hidden>No landmarks yet. You can still share the world.</p>
+    <label id="public-pin-field" hidden>Pin a landmark <select id="public-pin-building"><option value="">None</option></select></label>
+   </fieldset>
    <label>Public world ID<input id="submission-id" required maxlength="32" placeholder="e.g. quiet-orbit" aria-describedby="public-id-hint" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
    <p id="public-id-hint" class="soft">3 to 32 lowercase letters, numbers or hyphens. Visitors can search this ID.</p>
-   <fieldset id="public-choices"><legend>Optional on your public card</legend>
+   <details id="public-identity-choices" class="landmark-disclosure"><summary>Include bio and profile links</summary>
     <label class="checkline" id="public-bio-choice"><input type="checkbox" id="public-bio"> Bio</label>
     <div id="public-link-choices"></div>
-    <div id="public-building-choices"></div>
-    <label id="public-pin-field" hidden>Pin a landmark <select id="public-pin-building"><option value="">None</option></select></label>
-    <p id="public-choices-empty" class="soft" hidden>No bio or social links to include. You can add them in Edit profile.</p>
-   </fieldset>
-   <p class="soft">Display name, world name, ID and appearance are public. Only selected buildings share their name and layout. Photos, notes and archived objects stay private.</p>
+    <p id="public-choices-empty" class="soft" hidden>No bio or links yet. Add them in Edit profile.</p>
+   </details>
+   <p class="soft">Name, ID and appearance are included. Unselected landmarks, private stories and reference photos stay on this device.</p>
   </div>
  </div>
  <p id="submission-error" class="error" role="status"></p>
