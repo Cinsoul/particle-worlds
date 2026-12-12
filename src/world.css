@@ -585,7 +585,6 @@ body[data-entry="active"][data-world-view="own"] .orbital{width:min(1040px,100%,
 @media(prefers-reduced-motion:reduce){.exhibit-card .exhibit-link{transition:none}}
 @media(max-width:600px){
  #exhibit-dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:min(82dvh,620px);border-radius:18px 18px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom))}
- #exhibit-dialog .profile-actions{gap:8px}
  .exhibit-screenshot img{max-height:164px}
 }
 
@@ -766,12 +765,30 @@ dialog.create-world{width:min(930px,calc(100% - 24px));overflow:hidden;border-ra
  .first-landmark #building-first-location{margin-top:5px}
 }
 
-.exhibit-story{border-block:1px solid #333;padding:10px 0;margin:12px 0}
-.exhibit-story .folio,.exhibit-story p{margin:0}
-.exhibit-story #exhibit-story-copy{margin-top:5px;white-space:pre-wrap;color:#ebebe8}
-#exhibit-content-form{border-top:1px solid #393939;margin-top:12px;padding-top:8px}
-#exhibit-content-form[hidden],#exhibit-story[hidden]{display:none}
-#exhibit-content-form :is(input,textarea){font-size:16px}
-#exhibit-work-extra>summary{min-height:44px;align-content:center;cursor:pointer}
-#exhibit-dialog .profile-actions button{min-height:44px}
+#exhibit-dialog,.campus-dialog.is-workshop{background:#101010;border-color:#363636;}
+#exhibit-dialog::backdrop,.campus-dialog.is-workshop::backdrop{background:#0007}
+.landmark-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.landmark-heading h2{margin:4px 0 18px}
+.landmark-heading h2:focus:not(:focus-visible){outline:none}
+.landmark-heading .text-action{flex:none}
+#exhibit-display,#exhibit-content-form{border-top:1px solid #333;padding-top:12px}
+#exhibit-display[hidden],#exhibit-content-form[hidden]{display:none}
+#exhibit-dialog .exhibit-card .exhibit-link,#workshop-repository .exhibit-link{border-color:#343434;background:#191919}
+#exhibit-content-form :is(input,textarea){font-size:16px;background:#171717;border-color:#3a3a3a}
+.landmark-disclosure{border-top:1px solid #303030}
+.landmark-disclosure>summary{cursor:pointer;min-height:44px;align-content:center}
+.landmark-disclosure>summary span{float:right;color:#aaa;font-size:.76rem}
+.landmark-disclosure label{margin-top:6px}
+.landmark-footer,.workshop-feature-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.landmark-footer{margin-top:8px}
+#exhibit-dialog .text-action,#exhibit-dialog button.primary,.workshop-feature-actions .text-action{min-height:44px}
+.workshop-feature-actions a.text-action{display:inline-flex;align-items:center}
 #exhibit-save-status:empty,#exhibit-edit-error:empty{display:none}
+@media(min-width:601px){
+ #exhibit-dialog,.campus-dialog.is-workshop{position:fixed;inset:auto 20px 20px auto;margin:0;width:min(404px,calc(100% - 40px));max-height:calc(100dvh - 40px);padding:19px 21px;border-radius:14px}
+ #exhibit-dialog:has(#exhibit-content-form:not([hidden])){width:min(440px,calc(100% - 40px))}
+}
+@media(max-width:600px){
+ #exhibit-dialog{max-height:76dvh}
+ #exhibit-dialog:has(#exhibit-content-form:not([hidden])){max-height:82dvh}
+}

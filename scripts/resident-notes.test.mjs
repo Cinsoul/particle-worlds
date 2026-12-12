@@ -47,7 +47,7 @@ test('planet actions place shortcuts in the relevant panel instead of More',asyn
  assert.match(panel('profile'),/id="public-link-open"[\s\S]*id="world-note-open"[\s\S]*id="own-avatar-library"/);
  assert.match(panel('profile-editor'),/data-open-avatar-library/);
  assert.match(panel('community'),/id="received-note-open"/);
- assert.match(panel('landmark-room'),/id="workshop-exhibit"[\s\S]*id="workshop-repository"[\s\S]*id="workshop-tools"[\s\S]*id="collaboration-desk-open"[\s\S]*data-open-visitor-notes="landmark"/);
+ assert.match(panel('landmark-room'),/id="workshop-repository"[\s\S]*id="workshop-exhibit"[\s\S]*id="workshop-tools"[\s\S]*id="collaboration-desk-open"[\s\S]*data-open-visitor-notes="landmark"/);
  assert.doesNotMatch(site,/id="(?:visit-open|export-visit|visit-share|leave-mark)"/);
  assert.match(panel('my-profile'),/id="profile-share-open"/);
  assert.match(panel('profile'),/<details id="journey-places"[^>]*hidden>\s*<summary>World guide/);

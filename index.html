@@ -367,11 +367,17 @@
  <div class="dialog-head"><p class="folio" id="campus-meta">2022 · London</p><button type="button" id="campus-close" class="text-action">Back to planet</button></div>
   <section id="workshop-visit" class="workshop-visit" aria-labelledby="workshop-heading" hidden>
    <h2 id="workshop-heading" tabindex="-1">Arthera Workshop</h2>
-   <p class="folio workshop-feature-label">OFFICIAL WEBSITE</p>
-   <div id="workshop-exhibit" class="exhibit-card"></div>
-   <button type="button" class="text-action work-proposal" data-open-visitor-notes="work" data-work-key="arthera-site" aria-haspopup="dialog">Propose a collaboration on Arthera</button>
+   <p class="folio workshop-feature-label">FEATURED WORK</p>
    <div id="workshop-repository" class="exhibit-card" aria-label="Aria Code repository"></div>
-   <button type="button" class="text-action work-proposal" data-open-visitor-notes="work" data-work-key="aria-code" aria-haspopup="dialog">Propose a collaboration on Aria Code</button>
+   <div class="workshop-feature-actions">
+    <a class="text-action" href="https://raw.githubusercontent.com/artheras/aria-code/efbaa980945c2f6550a9ea79310e3e6f94b2016d/docs/assets/demo-coding.gif" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Watch demo</a>
+    <button type="button" class="text-action work-proposal" data-open-visitor-notes="work" data-work-key="aria-code" aria-haspopup="dialog">Propose a collaboration</button>
+   </div>
+   <details id="workshop-site" class="landmark-disclosure">
+    <summary>Arthera website</summary>
+    <div id="workshop-exhibit" class="exhibit-card"></div>
+    <button type="button" class="text-action work-proposal" data-open-visitor-notes="work" data-work-key="arthera-site" aria-haspopup="dialog">Propose a collaboration on Arthera</button>
+   </details>
    <div class="context-actions workshop-secondary">
     <button type="button" id="workshop-room-open" class="text-action" aria-expanded="false" aria-controls="campus-content">Explore the building</button>
     <button type="button" id="workshop-share" class="text-action" aria-haspopup="dialog">Share workshop</button>
@@ -705,32 +711,39 @@
  </dialog>
  <dialog id="exhibit-dialog" aria-labelledby="exhibit-building-title">
   <div class="dialog-head"><p class="folio" id="exhibit-context"></p><button type="button" data-close="exhibit-dialog" class="text-action">Close</button></div>
-  <h2 id="exhibit-building-title" tabindex="-1"></h2>
-  <section id="exhibit-story" class="exhibit-story" hidden aria-label="Private landmark story">
-   <p class="folio">PRIVATE STORY</p><p id="exhibit-story-copy"></p>
-  </section>
-  <div class="exhibit-card" id="exhibit-content"></div>
-  <button id="exhibit-propose" type="button" class="text-action work-proposal" data-open-visitor-notes="work" aria-haspopup="dialog" hidden>Propose a collaboration</button>
-  <p class="soft" id="exhibit-empty" hidden>No work is on display yet.</p>
-  <div class="profile-actions" id="exhibit-owner-actions">
-   <button class="secondary" type="button" id="exhibit-edit" aria-controls="exhibit-content-form" aria-expanded="false">Add a story or work</button>
-   <button class="text-action" type="button" id="exhibit-edit-building">Edit building design</button>
-   <button class="text-action" type="button" id="exhibit-visitor">Preview as visitor</button>
+  <div class="landmark-heading">
+   <h2 id="exhibit-building-title" tabindex="-1"></h2>
+   <button class="text-action" type="button" id="exhibit-edit" aria-controls="exhibit-content-form" aria-expanded="false">Edit</button>
+  </div>
+  <div id="exhibit-display">
+   <div class="exhibit-card" id="exhibit-content"></div>
+   <button id="exhibit-propose" type="button" class="text-action work-proposal" data-open-visitor-notes="work" aria-haspopup="dialog" hidden>Propose a collaboration</button>
+   <p class="soft" id="exhibit-empty" hidden></p>
   </div>
   <form id="exhibit-content-form" hidden>
-   <label>Private story<textarea id="exhibit-story-input" maxlength="220" rows="3" placeholder="What happened here?"></textarea></label>
-   <p class="soft">Only you see the story on this device. Visitor preview shows the featured work, not your story.</p>
+   <label>Landmark name<input id="exhibit-name" maxlength="64" required></label>
    <label>Featured work title<input id="exhibit-work-title" maxlength="64" placeholder="e.g. Our launch demo"></label>
    <label>Public work link<input id="exhibit-work-url" maxlength="240" inputmode="url" placeholder="https://"></label>
-   <details id="exhibit-work-extra"><summary>Work description and preview</summary>
+   <details id="exhibit-work-extra" class="landmark-disclosure"><summary>Work description and preview image</summary>
     <label>Short description<input id="exhibit-work-description" maxlength="140"></label>
     <label>Public GitHub image link<input id="exhibit-work-previewImage" maxlength="240" inputmode="url"></label>
    </details>
+   <details id="exhibit-story" class="landmark-disclosure"><summary>Private story <span>Only you</span></summary>
+    <label>Private story<textarea id="exhibit-story-input" maxlength="220" rows="3" placeholder="What happened here?"></textarea></label>
+    <p class="soft">The story stays on this device and is not shown to visitors.</p>
+   </details>
+   <details id="exhibit-design" class="landmark-disclosure"><summary>Appearance and position</summary>
+    <button class="text-action" type="button" id="exhibit-edit-building">Open building studio</button>
+   </details>
    <p id="exhibit-edit-error" class="error" role="alert"></p>
-   <div class="profile-actions"><button class="primary" type="submit">Save on this device</button><button type="button" class="text-action" id="exhibit-edit-cancel">Cancel</button></div>
+   <div class="landmark-footer">
+    <button class="primary" type="submit">Save on this device</button>
+    <button type="button" class="text-action" id="exhibit-edit-cancel">Cancel</button>
+   </div>
+   <button type="button" class="text-action" id="exhibit-visitor">Preview as visitor</button>
   </form>
   <p id="exhibit-save-status" class="soft" role="status"></p>
-  <button class="text-action" type="button" id="exhibit-return" hidden>Back to owner view</button>
+  <button class="text-action" type="button" id="exhibit-return" hidden>Back to editing</button>
  </dialog>
  <dialog id="object-editor" aria-labelledby="object-title"><form id="object-form">
  <div class="dialog-head"><p class="folio">LOCAL DRAFT</p><button data-close="object-editor" type="button" class="text-action">Close</button></div>
