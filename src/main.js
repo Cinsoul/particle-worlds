@@ -1,6 +1,6 @@
 import {paintStudioExplorer,paintPlanetExplorer} from './studio-explorer.js';
 import {mountCollaborationDesk} from './collaboration-desk.js';
-import {exhibitSpec,paintExhibit,ARTHERA_WEBSITE,FEATURED_EXHIBIT} from './exhibit.js';
+import {exhibitSpec,paintExhibit,landmarkCopy,ARTHERA_WEBSITE,FEATURED_EXHIBIT} from './exhibit.js';
 import {BUILD_KITS,buildingBlueprint,parseBuildingBlueprint} from './building-blueprint.js';
 import {crewAction,crewMember,crewTask,CREW_LIMIT} from './crew-action.js';
 import {mountSurfaceCrew,CREW_STATIONS} from './surface-crew.js';
@@ -1084,22 +1084,32 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      persist({...owned,marks:editingBuilding?owned.marks.map(m=>m.id===mark.id?mark:m):[...owned.marks,mark]});
      close(buildDialog);render('own',owned);focusBuilding(b);
      if(exhibit)showExhibit(mark);
-     notice(disk?'“'+text+'” is on your planet. Saved on this device.':'Building placed for this session. Storage is unavailable.');
+     notice(disk?'“'+text+'” is on your planet. Select it to add a story or work.':'Building placed for this session. Storage is unavailable.');
    }catch(err){by('building-error').textContent=err.message;}
  };
  const open=d=>{if(!d.open){if(mode==='own'||mode==='seed')interruptIdle();d.showModal();}},close=d=>{if(d.open)d.close();};
  for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>close(by(b.dataset.close));
  const collaborationDesk=mountCollaborationDesk(by('collaboration-desk'),{open,close});
  by('collaboration-desk-open').onclick=()=>collaborationDesk.show();
- const exhibitDialog=by('exhibit-dialog');
+ const exhibitDialog=by('exhibit-dialog'),exhibitForm=by('exhibit-content-form');
+ const exhibitKeys=['title','url','description','previewImage'];
+ function hideExhibitEditor(){
+   exhibitForm.hidden=true;exhibitForm.reset();by('exhibit-edit').setAttribute('aria-expanded','false');
+   by('exhibit-edit-error').textContent='';
+ }
+
  let exhibitPart=null;
  function showExhibit(part,visitor=false){
    const present=active?.marks?.find(m=>m.id===part.id&&!m.archived&&m.building);
    if(!present)return;
    exhibitPart=present;
    const owner=mode==='own'&&!visitor;
+   hideExhibitEditor();by('exhibit-save-status').textContent='';
    by('exhibit-context').textContent=visitor?'VISITOR PREVIEW · NOT PUBLISHED':owner?'YOUR BUILDING · LOCAL DRAFT':'FEATURED WORK';
    by('exhibit-building-title').textContent=present.text;
+   by('exhibit-story').hidden=!owner||!present.details;
+   by('exhibit-story-copy').textContent=owner?present.details:'';
+   by('exhibit-edit').textContent=present.details||present.exhibit?'Edit story and work':'Add a story or work';
    by('exhibit-empty').hidden=Boolean(present.exhibit);
    by('exhibit-content').hidden=!present.exhibit;
    paintExhibit(by('exhibit-content'),present.exhibit);
@@ -1111,10 +1121,36 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
  }
  by('exhibit-edit').onclick=()=>{
    const part=exhibitPart;
-   if(mode!=='own'||!part)return;
-   close(exhibitDialog);editBuilding(part);
-   by('building-exhibit-fields').open=true;by('building-exhibit-title').focus();
+   if(mode!=='own'||!part||by('exhibit-owner-actions').hidden)return;
+   if(!exhibitForm.hidden){hideExhibitEditor();return;}
+   by('exhibit-story-input').value=part.details;
+   for(const key of exhibitKeys)by('exhibit-work-'+key).value=part.exhibit?.[key]??'';
+   by('exhibit-work-extra').open=false;
+   by('exhibit-save-status').textContent='';
+   exhibitForm.hidden=false;by('exhibit-edit').setAttribute('aria-expanded','true');
+   by('exhibit-story-input').focus();
  };
+ by('exhibit-edit-cancel').onclick=()=>{hideExhibitEditor();by('exhibit-edit').focus();};
+ by('exhibit-edit-building').onclick=()=>{
+   const part=exhibitPart;if(mode!=='own'||!part||by('exhibit-owner-actions').hidden)return;
+   close(exhibitDialog);editBuilding(part);
+ };
+ exhibitForm.onsubmit=e=>{
+   e.preventDefault();
+   const part=owned?.marks.find(m=>m.id===exhibitPart?.id&&m.building&&!m.archived);
+   if(mode!=='own'||!part||exhibitForm.hidden||by('exhibit-owner-actions').hidden)return;
+   try{
+     const {details,exhibit}=landmarkCopy(by('exhibit-story-input').value,
+      Object.fromEntries(exhibitKeys.map(key=>[key,by('exhibit-work-'+key).value])));
+     const {exhibit:oldWork,...before}=part, changed={...before,details,...(exhibit?{exhibit}:{})};
+     persist({...owned,marks:owned.marks.map(m=>m.id===part.id?changed:m)});
+     active=owned;faces.splice(0,faces.length,...optionsForWorld(active));drawDistrict(1);draw();
+     showExhibit(changed);
+     by('exhibit-save-status').textContent=disk?'Saved on this device. Nothing was published.':'Kept for this session. Device storage is unavailable.';
+     by('exhibit-edit').focus({preventScroll:true});
+   }catch(err){by('exhibit-edit-error').textContent=err.message;}
+ };
+ exhibitDialog.addEventListener('close',hideExhibitEditor);
  by('exhibit-visitor').onclick=()=>{if(exhibitPart){showExhibit(exhibitPart,true);by('exhibit-return').focus();}};
  by('exhibit-return').onclick=()=>{if(exhibitPart){showExhibit(exhibitPart);by('exhibit-visitor').focus();}};
  function syncExhibitPins(){

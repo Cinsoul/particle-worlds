@@ -705,14 +705,31 @@
  </dialog>
  <dialog id="exhibit-dialog" aria-labelledby="exhibit-building-title">
   <div class="dialog-head"><p class="folio" id="exhibit-context"></p><button type="button" data-close="exhibit-dialog" class="text-action">Close</button></div>
-  <h2 id="exhibit-building-title"></h2>
+  <h2 id="exhibit-building-title" tabindex="-1"></h2>
+  <section id="exhibit-story" class="exhibit-story" hidden aria-label="Private landmark story">
+   <p class="folio">PRIVATE STORY</p><p id="exhibit-story-copy"></p>
+  </section>
   <div class="exhibit-card" id="exhibit-content"></div>
   <button id="exhibit-propose" type="button" class="text-action work-proposal" data-open-visitor-notes="work" aria-haspopup="dialog" hidden>Propose a collaboration</button>
   <p class="soft" id="exhibit-empty" hidden>No work is on display yet.</p>
   <div class="profile-actions" id="exhibit-owner-actions">
-   <button class="secondary" type="button" id="exhibit-edit">Edit featured work</button>
+   <button class="secondary" type="button" id="exhibit-edit" aria-controls="exhibit-content-form" aria-expanded="false">Add a story or work</button>
+   <button class="text-action" type="button" id="exhibit-edit-building">Edit building design</button>
    <button class="text-action" type="button" id="exhibit-visitor">Preview as visitor</button>
   </div>
+  <form id="exhibit-content-form" hidden>
+   <label>Private story<textarea id="exhibit-story-input" maxlength="220" rows="3" placeholder="What happened here?"></textarea></label>
+   <p class="soft">Only you see the story on this device. Visitor preview shows the featured work, not your story.</p>
+   <label>Featured work title<input id="exhibit-work-title" maxlength="64" placeholder="e.g. Our launch demo"></label>
+   <label>Public work link<input id="exhibit-work-url" maxlength="240" inputmode="url" placeholder="https://"></label>
+   <details id="exhibit-work-extra"><summary>Work description and preview</summary>
+    <label>Short description<input id="exhibit-work-description" maxlength="140"></label>
+    <label>Public GitHub image link<input id="exhibit-work-previewImage" maxlength="240" inputmode="url"></label>
+   </details>
+   <p id="exhibit-edit-error" class="error" role="alert"></p>
+   <div class="profile-actions"><button class="primary" type="submit">Save on this device</button><button type="button" class="text-action" id="exhibit-edit-cancel">Cancel</button></div>
+  </form>
+  <p id="exhibit-save-status" class="soft" role="status"></p>
   <button class="text-action" type="button" id="exhibit-return" hidden>Back to owner view</button>
  </dialog>
  <dialog id="object-editor" aria-labelledby="object-title"><form id="object-form">

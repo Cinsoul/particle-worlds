@@ -765,3 +765,13 @@ dialog.create-world{width:min(930px,calc(100% - 24px));overflow:hidden;border-ra
  .first-landmark #building-kit-options span{font-size:.65rem}
  .first-landmark #building-first-location{margin-top:5px}
 }
+
+.exhibit-story{border-block:1px solid #333;padding:10px 0;margin:12px 0}
+.exhibit-story .folio,.exhibit-story p{margin:0}
+.exhibit-story #exhibit-story-copy{margin-top:5px;white-space:pre-wrap;color:#ebebe8}
+#exhibit-content-form{border-top:1px solid #393939;margin-top:12px;padding-top:8px}
+#exhibit-content-form[hidden],#exhibit-story[hidden]{display:none}
+#exhibit-content-form :is(input,textarea){font-size:16px}
+#exhibit-work-extra>summary{min-height:44px;align-content:center;cursor:pointer}
+#exhibit-dialog .profile-actions button{min-height:44px}
+#exhibit-save-status:empty,#exhibit-edit-error:empty{display:none}
