@@ -1338,7 +1338,9 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    by('profile-world').textContent=owned?'Enter my world':'Create my world';
    by('profile-edit').textContent=identity?'Edit profile':'Set up profile';
    by('profile-recovery').hidden=Boolean(identity);by('profile-sharing').hidden=!identity;
-   for(const id of ['profile-backup','profile-publish'])by(id).hidden=!owned;
+   by('profile-backup').hidden=!owned;
+   const shareLabel=owned?'Share or publish my world':'Share my public profile';
+   by('profile-share-open').setAttribute('aria-label',shareLabel);by('profile-share-open').title=shareLabel;
 
    by('my-profile-status').textContent=message||(!identity&&(!disk||!profileOnDisk)?'Saved data could not be read in this browser. If you opened Orbfolk inside another app, try the browser you originally used.':owned?(disk?'Saved on this device only.':'Changes are in this session only. Download a backup.'):(identity&&!profileOnDisk?'Profile available for this session only.':'Your changes stay on this device unless you choose to share.'));
  }
@@ -1434,7 +1436,6 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      if(restore.open&&input.files[0]===file)by('profile-backup-error').textContent=err instanceof SyntaxError?'This is not a valid JSON file.':err.message;
    }finally{button.disabled=false;}
  };
- by('profile-publish').onclick=openPublicationPreview;
  function setPublicAddress(item){
    const next=new URL(location.href);
    next.searchParams.delete('place');
@@ -1453,11 +1454,15 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    by('public-link-native').hidden=!url||typeof navigator.share!=='function';
  }
  function showShareLink({url,context,title='Share profile',lookup=false}={}){
-   linkLookup.reset();linkLookup.hidden=!lookup;linkStatus.textContent='';
+   const prepare=lookup&&Boolean(owned);
+   linkLookup.reset();linkStatus.textContent='';
+   by('public-link-prepare').hidden=!prepare;
+   by('public-link-existing').hidden=!lookup;by('public-link-existing').open=lookup&&!prepare;
    const heading=by('public-link-title');heading.textContent=title;
    paintShareLink(url,context);open(linkDialog);heading.focus({preventScroll:true});
  }
- by('profile-share-open').onclick=()=>showShareLink({lookup:true,title:'Share my public profile'});
+ by('profile-share-open').onclick=()=>showShareLink({lookup:true,title:owned?'Share your world':'Share my public profile'});
+ by('profile-publish').onclick=()=>{if(owned){close(linkDialog);openPublicationPreview();}};
  by('public-link-open').onclick=()=>{
    const url=publicWorldLink(location.href,published,community);
    if(url)showShareLink({url,context:published.world.name+' · @'+directoryWorldId(published)});
@@ -1679,8 +1684,12 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    if(!candidate.id)return;
    try{validatedPublic(candidate);download.disabled=false;}catch(err){problem.textContent=err.message;}
  }
+ function clearPublicNext(){
+   by('public-download-next').hidden=true;by('public-next-path').textContent='';
+ }
  function openPublicationPreview(){
    if(!owned)return;
+   clearPublicNext();
    submissionForm.reset();by('public-pin-building').replaceChildren(new Option('None',''));
    by('public-bio-choice').hidden=!owned.avatar.bio;
    const list=by('public-link-choices');list.replaceChildren();
@@ -1707,18 +1716,20 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    paintIdentity(by('public-preview'),owned,owned.avatar);
    previewPublic();open(submission);
  }
- submissionForm.oninput=previewPublic;
+ submissionForm.oninput=()=>{clearPublicNext();previewPublic();};
  submissionForm.onsubmit=e=>{
   e.preventDefault();
   if(!owned)return;
   try{
    const c=validatedPublic(publicCandidate());
-   writeFile(c,c.id+'.json',true);close(submission);
-   drawMine('Public profile file downloaded. Nothing was uploaded. Submit it on GitHub for review.');
+   writeFile(c,c.id+'.json',true);
+   by('public-next-path').textContent='community/characters/'+c.id+'.json';
+   by('public-download-next').hidden=false;by('public-next-title').focus();
+   drawMine('Public profile file prepared. Nothing was uploaded.');
   }catch(err){by('submission-error').textContent=err.message;}
  };
  submission.addEventListener('close',()=>{
-   submissionForm.reset();by('public-link-choices').replaceChildren();by('public-building-choices').replaceChildren();by('public-preview-links').replaceChildren();
+   clearPublicNext();submissionForm.reset();by('public-link-choices').replaceChildren();by('public-building-choices').replaceChildren();by('public-preview-links').replaceChildren();
    by('public-preview-bio').textContent='';by('public-download').disabled=true;
  });
  const pack=by('planet-pack-dialog'),packJSON=by('planet-pack-json'),packFile=by('planet-pack-file'),packStatus=by('planet-pack-status'),packPreview=by('planet-pack-preview');

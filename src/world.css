@@ -792,3 +792,10 @@ dialog.create-world{width:min(930px,calc(100% - 24px));overflow:hidden;border-ra
  #exhibit-dialog{max-height:76dvh}
  #exhibit-dialog:has(#exhibit-content-form:not([hidden])){max-height:82dvh}
 }
+
+#public-link-prepare{margin:0 0 18px}
+#public-link-existing input{font-size:16px}
+.public-download-next{border-top:1px solid #343434;margin-top:16px;padding-top:12px}
+.public-download-next h3{font:600 1rem/1.35 var(--sans);margin:0 0 6px}
+.public-download-next p{margin:0 0 9px}
+.public-download-next code{color:#eee;overflow-wrap:anywhere}
