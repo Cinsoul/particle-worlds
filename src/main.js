@@ -1338,7 +1338,9 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    by('profile-world').textContent=owned?'Enter my world':'Create my world';
    by('profile-edit').textContent=identity?'Edit profile':'Set up profile';
    by('profile-recovery').hidden=Boolean(identity);by('profile-sharing').hidden=!identity;
-   for(const id of ['profile-backup','profile-publish'])by(id).hidden=!owned;
+   by('profile-backup').hidden=!owned;
+   const shareLabel=owned?'Share or publish my world':'Share my public profile';
+   by('profile-share-open').setAttribute('aria-label',shareLabel);by('profile-share-open').title=shareLabel;
 
    by('my-profile-status').textContent=message||(!identity&&(!disk||!profileOnDisk)?'Saved data could not be read in this browser. If you opened Orbfolk inside another app, try the browser you originally used.':owned?(disk?'Saved on this device only.':'Changes are in this session only. Download a backup.'):(identity&&!profileOnDisk?'Profile available for this session only.':'Your changes stay on this device unless you choose to share.'));
  }
@@ -1434,7 +1436,6 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      if(restore.open&&input.files[0]===file)by('profile-backup-error').textContent=err instanceof SyntaxError?'This is not a valid JSON file.':err.message;
    }finally{button.disabled=false;}
  };
- by('profile-publish').onclick=openPublicationPreview;
  function setPublicAddress(item){
    const next=new URL(location.href);
    next.searchParams.delete('place');
@@ -1453,11 +1454,15 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    by('public-link-native').hidden=!url||typeof navigator.share!=='function';
  }
  function showShareLink({url,context,title='Share profile',lookup=false}={}){
-   linkLookup.reset();linkLookup.hidden=!lookup;linkStatus.textContent='';
+   const prepare=lookup&&Boolean(owned);
+   linkLookup.reset();linkStatus.textContent='';
+   by('public-link-prepare').hidden=!prepare;
+   by('public-link-existing').hidden=!lookup;by('public-link-existing').open=lookup&&!prepare;
    const heading=by('public-link-title');heading.textContent=title;
    paintShareLink(url,context);open(linkDialog);heading.focus({preventScroll:true});
  }
- by('profile-share-open').onclick=()=>showShareLink({lookup:true,title:'Share my public profile'});
+ by('profile-share-open').onclick=()=>showShareLink({lookup:true,title:owned?'Share your world':'Share my public profile'});
+ by('profile-publish').onclick=()=>{if(owned){close(linkDialog);openPublicationPreview();}};
  by('public-link-open').onclick=()=>{
    const url=publicWorldLink(location.href,published,community);
    if(url)showShareLink({url,context:published.world.name+' · @'+directoryWorldId(published)});
@@ -1627,6 +1632,76 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
  reviewDialog.addEventListener('close',()=>{pending=null;});
 
  const submission=by('submission-dialog'),submissionForm=by('submission-form');
+ const publicCanvas=by('public-world-canvas'),publicOrbit=by('public-orbit-controls'),publicPins=by('public-landmark-pins');
+ let publicAngle=0,publicDrag=null,publicProjection=null;
+ function paintPublicOrbit(candidate){
+   const ctx=publicCanvas.getContext('2d');
+   if(!ctx||!publicProjection)return;
+   const {spec,points,marks}=publicProjection,shown=new Map((candidate.world.buildings??[]).map(b=>[b.plot,b]));
+   const width=publicCanvas.width,height=publicCanvas.height,offset=22;
+   const frame=planetFrame(width,publicAngle,.48,true);
+   ctx.clearRect(0,0,width,height);
+   ctx.save();ctx.translate(0,offset);
+   paintStyle(ctx,points,frame,spec,{rule:candidate.world.rule});
+   const positions=[];
+   for(const {mark,pin} of marks){
+     const view=projectedSite(customSite(mark.building),frame.project,width,publicAngle);
+     pin.hidden=!view;
+     if(!view)continue;
+     const {x,y}=view, visible=shown.get(mark.building.plot);
+     const radius=Math.hypot(x-frame.c,y-frame.cy);
+     const ground=px=>y+(px-x)*(radius>frame.r*.8?(x-frame.c)/frame.r*.30:0);
+     const f=terrainFoundation({ground:{x}},width,ground,.88*view.faceWidth);
+     const pressed=String(Boolean(visible));
+     pin.style.left=x/width*100+'%';
+     pin.style.top=(y+offset-11)/height*100+'%';
+     pin.setAttribute('aria-pressed',pressed);
+     pin.dataset.onDisplay=pressed;
+     positions.push({f,view,building:mark.building,visible});
+   }
+   positions.sort((a,b)=>a.view.depth-b.view.depth);
+   for(const {f,view,building,visible} of positions){
+     ctx.save();
+     if(visible){
+       const x=view.x,y=view.y-7;
+       const glow=ctx.createRadialGradient(x,y,2,x,y,43);
+       glow.addColorStop(0,'#fff1c2aa');glow.addColorStop(.52,'#fff7df35');glow.addColorStop(1,'#fff7df00');
+       ctx.fillStyle=glow;ctx.fillRect(x-44,y-44,88,88);
+     }else ctx.globalAlpha=.23;
+     drawCampusOnTerrain(ctx,f,'custom',{...view,building,privateDoor:Boolean(visible)});
+     ctx.restore();
+   }
+   ctx.restore();
+   const buildings=shown.size,works=[...shown.values()].filter(b=>b.exhibit).length;
+   const status=by('public-stage-status');
+   const summary=buildings?buildings+' '+(buildings===1?'landmark':'landmarks')+' · '+works+' '+(works===1?'work':'works')+' on display':'Nothing on display yet. Faint markers are your local landmarks.';
+   if(status.textContent!==summary)status.textContent=summary;
+ }
+ function rotatePublicOrbit(angle){
+   if(!submission.open||!owned)return;
+   publicAngle=angle%TAU;paintPublicOrbit(publicCandidate());
+ }
+ publicOrbit.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+   e.preventDefault();rotatePublicOrbit(publicAngle+(e.key==='ArrowLeft'?-.6:.6));
+ };
+ publicOrbit.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+   publicDrag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:publicAngle,moved:false};
+ };
+ publicOrbit.onpointermove=e=>{
+   if(e.pointerId!==publicDrag?.id)return;
+   const x=e.clientX-publicDrag.x,y=e.clientY-publicDrag.y;
+   if(!publicDrag.moved){
+     if(Math.abs(x)<8||Math.abs(y)>Math.abs(x))return;
+     publicDrag.moved=true;publicOrbit.setPointerCapture(e.pointerId);
+   }
+   rotatePublicOrbit(publicDrag.angle-x*.016);
+ };
+ for(const event of ['pointerup','pointercancel','lostpointercapture','pointerleave'])publicOrbit.addEventListener(event,e=>{
+   if(e.pointerId===publicDrag?.id&&(!publicDrag.moved||event!=='pointerleave'))publicDrag=null;
+ });
+
  function publicCandidate(){
    const linkTypes=[...by('public-link-choices').querySelectorAll('input:checked')].map(input=>input.value);
    const id=by('submission-id').value.trim();
@@ -1664,38 +1739,56 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
      name.append(document.createTextNode(item.type));address.textContent=item.url;
      row.append(name,address);links.append(row);
    }
+   paintPublicOrbit(candidate);
    const works=by('public-preview-exhibits');works.replaceChildren();
    for(const item of candidate.world.buildings??[]){
      if(!item.exhibit)continue;
-     const li=document.createElement('li'),label=document.createElement('strong'),url=document.createElement('span');
-     label.textContent=item.name+' · '+item.exhibit.title;url.textContent=item.exhibit.url;
-     li.append(label,url);
-     if(item.exhibit.description){const copy=document.createElement('span');copy.textContent=item.exhibit.description;li.append(copy);}
-     if(item.exhibit.previewImage){const image=document.createElement('span');image.textContent='Screenshot: '+item.exhibit.previewImage;li.append(image);}
-     works.append(li);
+     const li=document.createElement('li'),label=document.createElement('span'),card=document.createElement('div');
+     label.className='folio';label.textContent=item.name;card.className='exhibit-card';
+     paintExhibit(card,item.exhibit,{loadMetadata:false});
+     li.append(label,card);works.append(li);
    }
    works.hidden=!works.children.length;
    problem.textContent='';download.disabled=true;
    if(!candidate.id)return;
    try{validatedPublic(candidate);download.disabled=false;}catch(err){problem.textContent=err.message;}
  }
+ function clearPublicNext(){
+   by('public-download-next').hidden=true;by('public-next-path').textContent='';
+ }
  function openPublicationPreview(){
    if(!owned)return;
+   clearPublicNext();
    submissionForm.reset();by('public-pin-building').replaceChildren(new Option('None',''));
    by('public-bio-choice').hidden=!owned.avatar.bio;
    const list=by('public-link-choices');list.replaceChildren();
    const buildings=by('public-building-choices');buildings.replaceChildren();
-   for(const mark of owned.marks.filter(m=>m.building&&!m.archived)){
+   publicPins.replaceChildren();publicDrag=null;by('public-identity-choices').open=false;
+   const spec=owned.style??legacyPlanetStyle(D.themes[owned.theme],owned.rule);
+   const marks=owned.marks.filter(m=>m.building&&!m.archived);
+   publicProjection={spec,points:makeSurface(5000,spec.seed),marks:[]};
+   publicAngle=marks.length?customSite(marks[0].building).longitude-Math.PI/2:0;
+   by('public-landmark-empty').hidden=Boolean(marks.length);
+   by('public-orbit-hint').textContent=marks.length?'Drag sideways or use arrow keys. Only lit landmarks are included.':'Drag sideways or use arrow keys to turn the planet.';
+   for(const mark of marks){
      const label=document.createElement('label'),input=document.createElement('input');
      label.className='checkline';input.type='checkbox';input.value=mark.id;
      input.dataset.building='true';
-     label.append(input,document.createTextNode('Building: '+mark.text));buildings.append(label);
+     const row=document.createElement('div');row.className='public-landmark-option';
+     label.append(input,document.createTextNode(mark.text));row.append(label);buildings.append(row);
+     const pin=document.createElement('button');pin.type='button';pin.className='public-orbit-pin';
+     pin.hidden=true;pin.setAttribute('aria-label','Show '+mark.text);pin.setAttribute('aria-pressed','false');
+     pin.title=mark.text;publicPins.append(pin);publicProjection.marks.push({mark,pin});
+     pin.onclick=()=>{input.checked=!input.checked;input.dispatchEvent(new Event('input',{bubbles:true}));};
+     input.addEventListener('input',()=>{
+       if(input.checked&&pin.hidden)publicAngle=customSite(mark.building).longitude-Math.PI/2;
+     });
      if(mark.exhibit){
        const work=document.createElement('label'),choice=document.createElement('input');
        work.className='checkline exhibit-choice';choice.type='checkbox';choice.dataset.exhibit='true';
-       choice.value=mark.id;choice.disabled=true;
-       work.append(choice,document.createTextNode('Include work: '+mark.exhibit.title));buildings.append(work);
-       input.addEventListener('input',()=>{choice.disabled=!input.checked;if(choice.disabled)choice.checked=false;});
+       choice.value=mark.id;choice.disabled=true;work.hidden=true;
+       work.append(choice,document.createTextNode('Show work: '+mark.exhibit.title));row.append(work);
+       input.addEventListener('input',()=>{choice.disabled=!input.checked;work.hidden=choice.disabled;if(choice.disabled)choice.checked=false;});
      }
    }
    for(const item of owned.avatar.links){
@@ -1707,18 +1800,21 @@ import {auroraStyle,planetPresets,legacyPlanetStyle,planetStyle,importPlanetStyl
    paintIdentity(by('public-preview'),owned,owned.avatar);
    previewPublic();open(submission);
  }
- submissionForm.oninput=previewPublic;
+ submissionForm.oninput=()=>{clearPublicNext();previewPublic();};
  submissionForm.onsubmit=e=>{
   e.preventDefault();
   if(!owned)return;
   try{
    const c=validatedPublic(publicCandidate());
-   writeFile(c,c.id+'.json',true);close(submission);
-   drawMine('Public profile file downloaded. Nothing was uploaded. Submit it on GitHub for review.');
+   writeFile(c,c.id+'.json',true);
+   by('public-next-path').textContent='community/characters/'+c.id+'.json';
+   by('public-download-next').hidden=false;by('public-next-title').focus();
+   drawMine('Public profile file prepared. Nothing was uploaded.');
   }catch(err){by('submission-error').textContent=err.message;}
  };
  submission.addEventListener('close',()=>{
-   submissionForm.reset();by('public-link-choices').replaceChildren();by('public-building-choices').replaceChildren();by('public-preview-links').replaceChildren();
+   clearPublicNext();publicDrag=null;publicProjection=null;publicPins.replaceChildren();
+   submissionForm.reset();by('public-link-choices').replaceChildren();by('public-building-choices').replaceChildren();by('public-preview-links').replaceChildren();by('public-preview-exhibits').replaceChildren();
    by('public-preview-bio').textContent='';by('public-download').disabled=true;
  });
  const pack=by('planet-pack-dialog'),packJSON=by('planet-pack-json'),packFile=by('planet-pack-file'),packStatus=by('planet-pack-status'),packPreview=by('planet-pack-preview');

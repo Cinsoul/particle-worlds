@@ -122,13 +122,13 @@ function icon(type){
 }
 let nextCard=0;
 
-export function paintExhibit(container,exhibit,{image='',caption='',showAction=false}={}){
+export function paintExhibit(container,exhibit,{image='',caption='',showAction=false,loadMetadata=true}={}){
  container.replaceChildren();
  if(!exhibit)return;
  const {kind,host,action}=exhibitSource(exhibit.url);
  const video=youtubeVideoId(exhibit.url),custom=image||screenshotUrl(exhibit.previewImage);
  const cover=video?'https://i.ytimg.com/vi/'+video+'/mqdefault.jpg':'';
- const preview=custom||cover;
+ const preview=loadMetadata?(custom||cover):'';
  const link=document.createElement('a');link.className='exhibit-link';
  link.href=exhibit.url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';
  link.setAttribute('aria-label',action+': '+exhibit.title+' (opens in a new tab)');
@@ -164,7 +164,7 @@ export function paintExhibit(container,exhibit,{image='',caption='',showAction=f
  title.textContent=exhibit.title;
  source.textContent=host==='github.com'?'GitHub':kind==='YouTube demo'?'YouTube':kind==='X post'?'X':host;meta.append(source);
  const repository=githubRepository(exhibit.url);
- if(repository){
+ if(repository&&loadMetadata){
    const stars=document.createElement('span');stars.className='exhibit-stars';stars.hidden=true;meta.append(stars);
    fetchStars(exhibit.url).then(count=>{
      if(count===null)return;

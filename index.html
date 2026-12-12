@@ -209,8 +209,8 @@
   <div class="profile-actions"><button type="button" class="text-action" id="profile-import">Use my public details</button><button type="button" class="text-action" id="profile-restore-empty">Restore a backup</button></div>
  </div>
  <button type="button" class="text-action" id="planet-pack-open">Preview a planet pack</button>
- <details class="identity-options" id="profile-sharing"><summary>Backup and sharing</summary>
-  <div class="profile-actions"><button type="button" class="text-action" id="profile-publish">Preview public version</button><button type="button" class="text-action" id="profile-backup">Download private backup</button><button type="button" class="text-action" id="profile-restore">Restore a backup</button></div>
+ <details class="identity-options" id="profile-sharing"><summary>Device backup</summary>
+  <div class="profile-actions"><button type="button" class="text-action" id="profile-backup">Download private backup</button><button type="button" class="text-action" id="profile-restore">Restore a backup</button></div>
  </details>
 </dialog>
 <dialog id="profile-editor" class="profile-editor" aria-labelledby="profile-editor-title">
@@ -552,13 +552,21 @@
  <p id="profile-visitor-status" class="soft" role="status"></p>
  </dialog>
  <dialog id="submission-dialog" class="public-preview-dialog" aria-labelledby="submission-title"><form id="submission-form">
- <div class="dialog-head"><p class="folio">COMMUNITY DIRECTORY</p><button type="button" class="text-action" data-close="submission-dialog">Close</button></div>
- <h2 id="submission-title">Preview your public profile</h2>
- <p class="soft">Choose what visitors can see, then download a file for review. Nothing is uploaded here.</p>
+ <div class="dialog-head"><p class="folio">COMMUNITY DIRECTORY · LOCAL PREVIEW</p><button type="button" class="text-action" data-close="submission-dialog">Close</button></div>
+ <h2 id="submission-title">Curate your world</h2>
+ <p class="soft">Decide what visitors will see before you prepare a public file.</p>
  <div class="public-preview-layout">
   <section id="public-preview" class="public-card-preview" aria-labelledby="public-preview-title">
-   <p class="folio" id="public-preview-title">VISITOR VIEW</p>
-   <div class="identity-cover" aria-hidden="true"><canvas width="640" height="288"></canvas><div class="identity-avatar"></div></div>
+   <p class="folio" id="public-preview-title">VISITOR PREVIEW</p>
+   <div class="identity-cover exhibit-orbit">
+    <canvas id="public-world-canvas" width="640" height="320" aria-hidden="true"></canvas>
+    <div id="public-orbit-controls" class="public-orbit-controls" role="group" aria-label="Rotate and select landmarks" tabindex="0" aria-describedby="public-orbit-hint">
+     <div id="public-landmark-pins"></div>
+    </div>
+    <div class="identity-avatar" aria-hidden="true"></div>
+   </div>
+   <p id="public-orbit-hint" class="soft">Drag sideways or use arrow keys. Select a landmark here or in the list.</p>
+   <p id="public-stage-status" class="soft" role="status"></p>
    <h3 id="public-preview-name"></h3>
    <p id="public-preview-handle" class="identity-meta"></p>
    <p id="public-preview-bio" class="identity-bio" hidden></p>
@@ -567,20 +575,28 @@
    <ul id="public-preview-links" class="public-preview-links" aria-label="Selected public links" hidden></ul>
   </section>
   <div class="public-sharing-controls">
+   <fieldset id="public-choices"><legend>On display</legend>
+    <div id="public-building-choices"></div>
+    <p id="public-landmark-empty" class="soft" hidden>No landmarks yet. You can still share the world.</p>
+    <label id="public-pin-field" hidden>Pin a landmark <select id="public-pin-building"><option value="">None</option></select></label>
+   </fieldset>
    <label>Public world ID<input id="submission-id" required maxlength="32" placeholder="e.g. quiet-orbit" aria-describedby="public-id-hint" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
    <p id="public-id-hint" class="soft">3 to 32 lowercase letters, numbers or hyphens. Visitors can search this ID.</p>
-   <fieldset id="public-choices"><legend>Optional on your public card</legend>
+   <details id="public-identity-choices" class="landmark-disclosure"><summary>Include bio and profile links</summary>
     <label class="checkline" id="public-bio-choice"><input type="checkbox" id="public-bio"> Bio</label>
     <div id="public-link-choices"></div>
-    <div id="public-building-choices"></div>
-    <label id="public-pin-field" hidden>Pin a landmark <select id="public-pin-building"><option value="">None</option></select></label>
-    <p id="public-choices-empty" class="soft" hidden>No bio or social links to include. You can add them in Edit profile.</p>
-   </fieldset>
-   <p class="soft">Display name, world name, ID and appearance are public. Only selected buildings share their name and layout. Photos, notes and archived objects stay private.</p>
+    <p id="public-choices-empty" class="soft" hidden>No bio or links yet. Add them in Edit profile.</p>
+   </details>
+   <p class="soft">Name, ID and appearance are included. Unselected landmarks, private stories and reference photos stay on this device.</p>
   </div>
  </div>
  <p id="submission-error" class="error" role="status"></p>
  <button class="primary" id="public-download" type="submit" disabled>Download public profile file</button>
+ <section id="public-download-next" class="public-download-next" aria-labelledby="public-next-title" hidden>
+   <h3 id="public-next-title" tabindex="-1">File prepared. Not published.</h3>
+   <p class="soft">If you want this world in the directory, put only the reviewed file at <code id="public-next-path"></code> in your GitHub fork and open a pull request. It goes live only after review, merge and site publication.</p>
+   <a href="https://github.com/Cinsoul/Orbfolk/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="read-link">Open GitHub submission guide ↗</a>
+ </section>
  </form></dialog>
  <dialog id="planet-pack-dialog" class="public-preview-dialog" aria-labelledby="planet-pack-title">
  <div class="dialog-head"><p class="folio">PLANET PACK · LOCAL PREVIEW</p><button type="button" class="text-action" data-close="planet-pack-dialog">Close</button></div>
@@ -611,11 +627,17 @@
 <dialog id="public-link-dialog" aria-labelledby="public-link-title">
  <div class="dialog-head"><p class="folio">PUBLIC WORLD LINK</p><button data-close="public-link-dialog" type="button" class="text-action">Close</button></div>
  <h2 id="public-link-title" tabindex="-1">Share profile</h2>
- <form id="public-link-lookup" hidden>
-  <p class="soft">Enter the world ID you published. This only looks up an existing public link; it does not connect an account or publish your draft.</p>
-  <label>Published world ID<input id="public-link-id" placeholder="@your-world" maxlength="33" autocapitalize="none" autocomplete="off" required></label>
-  <button class="secondary" type="submit">Find public profile</button>
- </form>
+ <section id="public-link-prepare" hidden aria-label="Prepare a local world for publication">
+  <p class="soft">Your edits stay on this device. To publish a new world, choose what visitors can see and prepare a file for GitHub review.</p>
+  <button class="primary" id="profile-publish" type="button">Prepare to publish</button>
+ </section>
+ <details id="public-link-existing" class="landmark-disclosure" hidden>
+  <summary>Find an already published world</summary>
+  <form id="public-link-lookup">
+   <label>Published world ID<input id="public-link-id" placeholder="@your-world" maxlength="33" autocapitalize="none" autocomplete="off" required></label>
+   <button class="secondary" type="submit">Find public profile</button>
+  </form>
+ </details>
  <div id="public-link-result" hidden>
   <p id="public-link-context" class="soft"></p>
   <label>Public link<input id="public-link-value" type="url" readonly></label>
